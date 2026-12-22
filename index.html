@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icone.png">
+<title>Outil création étiquettes Petite-Forêt</title>
+<style>
+@font-face{font-family:Poppins;font-weight:400;font-display:block;src:url(fonts/poppins-400.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:500;font-display:block;src:url(fonts/poppins-500.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:600;font-display:block;src:url(fonts/poppins-600.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:700;font-display:block;src:url(fonts/poppins-700.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:800;font-display:block;src:url(fonts/poppins-800.woff2) format('woff2')}
+:root{--ink:#1a1a1a;--muted:#5f6368;--line:#e6e6e6;--bg:#f5f5f5;--panel:#fff;--accent:#e2001a;--accent-dk:#b80015;--accent2:#0288d1;--ok:#2e7d32;--warn:#e07b00}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+header.top{background:#fff;color:var(--ink);padding:10px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;border-bottom:4px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.brand{display:flex;align-items:center;gap:12px}.brand img{height:30px;display:block}.brand .wm{font-weight:800;font-size:22px;letter-spacing:-.4px;color:#e2001a;display:inline-flex;align-items:center;gap:6px}.brand .wm b{font-weight:600;color:#fff;background:#e2001a;border-radius:6px;padding:1px 8px;font-size:18px}
+.brand .fallback{font-weight:800;color:var(--accent);font-size:20px;letter-spacing:-.3px}
+header.top h1{font-size:17px;font-weight:700;padding-left:12px;border-left:1px solid var(--line)}
+header.top h1 span{color:var(--accent)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{font:inherit;font-weight:600;font-size:13px;background:transparent;color:var(--ink);border:1px solid transparent;border-radius:20px;padding:7px 16px;cursor:pointer}
+nav button.on{background:var(--accent);color:#fff}
+nav button:hover:not(.on){background:#fdecee;color:var(--accent)}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+section.tab{display:none}section.tab.on{display:block}
+.hero{background:linear-gradient(120deg,var(--accent),#c4001a);color:#fff;border-radius:14px;padding:26px 28px;margin-bottom:20px}.hero h2{font-size:24px;margin-bottom:6px}.hero p.lead{color:#ffe3e6;margin:0}
+h2{font-size:20px;margin-bottom:6px}
+p.lead{color:var(--muted);margin-bottom:18px;max-width:760px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:20px}
+.step{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:16px}
+.step b.n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;font-size:13px;margin-bottom:8px}
+.step h3{font-size:15px;margin-bottom:4px}.step p{color:var(--muted);font-size:13px}
+.alert{background:#fff4e5;border:1px solid #ffd59a;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:13px}
+.alert.info{background:#fff;border-color:var(--line);border-left:4px solid var(--accent)}
+.card-ui{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.row-ui{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+input[type=text],select{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:160px}
+input.wide{min-width:340px}
+.btn{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:22px;padding:10px 20px;cursor:pointer;background:var(--accent);color:#fff}
+.btn:hover:not(:disabled){background:var(--accent-dk)}
+.btn.sec{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.sec:hover{background:#fdecee}
+.btn:disabled{opacity:.45;cursor:default}
+.drop{border:2px dashed #c9c6d6;border-radius:12px;padding:26px;text-align:center;color:var(--muted);cursor:pointer;background:#fff}
+.drop.over{border-color:var(--accent);background:#fdecee}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.pill{background:#f0eef5;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600}
+.pill.w{background:#fff1dc;color:#9a5300}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px}
+.toolbar{position:sticky;top:0;z-index:50;background:var(--bg);padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:16px}
+.toolbar .sp{flex:1}
+details.msel{position:relative}
+details.msel summary{list-style:none;cursor:pointer;font-size:14px;font-weight:500;color:var(--ink);padding:8px 30px 8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:150px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+details.msel summary::after{content:"▾";position:absolute;right:10px;top:8px;color:var(--muted)}
+details.msel summary::-webkit-details-marker{display:none}
+details.msel .opts{position:absolute;z-index:60;top:calc(100% + 4px);left:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:8px;max-height:320px;overflow:auto;min-width:200px;display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:2px 8px}
+.mbtn{grid-column:1/-1;display:flex;gap:6px;margin-bottom:4px}
+.mbtn button{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:14px;padding:3px 10px;cursor:pointer}
+.mopt{font-size:13px;font-weight:500;color:var(--ink);display:flex;align-items:center;gap:5px;padding:3px 2px;cursor:pointer;white-space:nowrap}
+.pages{display:flex;flex-direction:column;align-items:center;gap:22px}
+.pagewrap{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+.pagehead{font-size:12px;color:var(--muted);margin-bottom:6px;align-self:flex-start}
+small.hint{color:var(--muted);font-size:12px}
+.prev1{display:flex;justify-content:center;padding:18px;background:#f0eef5;border-radius:10px;margin-top:14px}
+.empty{color:var(--muted);text-align:center;padding:40px}
+ul.miss{margin:6px 0 0 18px;font-size:12px;color:var(--muted);max-height:120px;overflow:auto}
+
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin:22px 0}
+.choice{font:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:26px;cursor:pointer;display:flex;flex-direction:column;gap:8px;color:var(--ink)}
+.choice:hover,.choice:focus-visible{border-color:var(--accent);outline:0}
+.choice .n{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
+.choice b{font-size:20px;line-height:1.25}.choice span.d{color:var(--muted);font-size:14px}
+.phbar{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px;display:none;gap:8px 14px;align-items:center;flex-wrap:wrap;font-size:13px}
+.phbar{margin-top:10px}div.f{font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px}.phbar.on{display:flex}.phbar .track{flex:1 1 200px;height:8px;border-radius:4px;background:#eee;overflow:hidden}.phbar .fill{height:100%;background:var(--accent);width:0}
+.phbar.done .fill{background:var(--ok)}
+.phbar details{flex-basis:100%}.phbar summary{cursor:pointer;font-weight:600}
+.spin{width:7mm;height:7mm;border-radius:50%;border:.8mm solid #ddd;border-top-color:var(--accent);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.oph{font-size:13px;min-height:20px;margin-top:10px;color:var(--muted);text-align:center}
+@media print{.phbar{display:none!important}.spin{display:none}}
+
+/* ====== A4 sheet ====== */
+.page{width:210mm;height:297mm;position:relative;background:#fff;overflow:hidden}
+.page .zonehead{position:absolute;left:12mm;top:4mm;font-size:7pt;font-weight:600;color:#888}
+.sheet{position:absolute;left:12mm;top:10.5mm;display:grid;grid-template-columns:90mm 90mm;column-gap:6mm;row-gap:3.2mm}
+.cut .lab{outline:.15mm dashed #b8b8b8;outline-offset:.9mm}
+.lab.off{opacity:.18}
+.lab.unk{box-shadow:0 0 0 .6mm var(--warn)}
+.lab.sel{box-shadow:0 0 0 .9mm #1565c0!important;transform:scale(.97)}
+.selbar{position:sticky;top:96px;z-index:45;background:#e8f1fc;border:1px solid #b9d4f4;border-radius:12px;padding:10px 14px;margin-bottom:14px;gap:10px;align-items:center;flex-wrap:wrap}
+.selbar .sp{flex:1}
+.screen .lab{cursor:pointer}
+
+/* ====== Label common ====== */
+.lab{width:90mm;height:28mm;border-radius:1.4mm;position:relative;overflow:hidden;font-family:Poppins,Segoe UI,Arial,sans-serif}
+.in{position:absolute;inset:2.3mm 2.4mm;border-radius:1.8mm;display:flex;gap:1.8mm;padding:1.6mm}
+.photo{flex:0 0 19mm;background:#fff;border-radius:1.6mm;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:contain}
+.stack{flex:1;display:flex;flex-direction:column;gap:1mm;min-width:0}
+.glassname{color:#fff;font-weight:700;font-size:8.4pt;text-align:center;line-height:1.1;padding-top:.2mm;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.glassname.long{font-size:7.2pt}
+.lcard{background:#fff;border-radius:1.6mm;flex:1;display:flex;justify-content:center;align-items:center;align-self:center;width:56mm;padding:1mm 4mm .6mm;min-height:0}
+.has-photo .lcard{width:48mm;padding:1mm 3.2mm .6mm}
+.lcode{display:flex;flex-direction:column;align-items:center}
+.bc{display:block;width:42mm;height:7.4mm;fill:#111}
+.has-photo .bc{width:37mm}
+.num{font-weight:800;font-size:10.5pt;letter-spacing:.3px;color:#111;line-height:1;margin-top:.6mm;text-align:center}
+
+/* Gros condi : halo rose */
+.lab.gc{background:
+  linear-gradient(180deg,rgba(40,40,66,0) 0mm,rgba(40,40,66,.1) 3mm,rgba(40,40,66,.9) 9mm,rgba(40,40,66,.9) 19mm,rgba(40,40,66,.1) 25mm,rgba(40,40,66,0) 28mm),
+  linear-gradient(90deg,transparent 0 34%,rgba(160,90,170,.75) 46%,rgba(245,140,195,1) 58%,rgba(250,150,200,1) 84%,transparent 96%) top/100% 9mm no-repeat,
+  linear-gradient(90deg,transparent 0 22%,rgba(130,135,240,.85) 36%,rgba(200,95,175,.9) 52%,rgba(245,130,190,1) 66%,rgba(230,120,180,.7) 80%,transparent 94%) bottom/100% 9mm no-repeat,
+  linear-gradient(180deg,#2c2c48,#262640 50%,#2c2c48)}
+.lab.gc .in{background:linear-gradient(180deg,rgba(40,38,64,.25),rgba(40,38,64,.55) 40%,rgba(40,38,64,.55) 60%,rgba(40,38,64,.25)),linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));
+  box-shadow:inset 0 0 0 .3mm rgba(255,255,255,.6),inset 0 .5mm .8mm rgba(255,255,255,.18)}
+
+/* Fruits et légumes : Ciel */
+.lab.fl .in{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08) 45%,rgba(255,255,255,.14));
+  box-shadow:inset 0 0 0 .3mm rgba(255,255,255,.55),inset 0 .5mm .8mm rgba(255,255,255,.2)}
+.lab.fl.fruit{background:linear-gradient(135deg,#29b6f6,#0288d1 60%,#0277bd)}
+.lab.fl.legume{background:linear-gradient(135deg,#0277bd,#01579b 55%,#0b3f7a)}
+.lab.fl .glassname{text-shadow:0 0 .6mm rgba(0,60,110,.35)}
+
+/* Pain : Croûte chocolat */
+.lab.pain{background:radial-gradient(38mm 4.4mm at 62% 0%,rgba(232,178,112,.95),transparent 72%),radial-gradient(30mm 4mm at 40% 100%,rgba(214,150,86,.9),transparent 72%),radial-gradient(16mm 3.4mm at 84% 100%,rgba(247,222,180,.85),transparent 72%),linear-gradient(135deg,#4a2a17,#3a2012 55%,#2c180c)}
+/* Œufs : Coquille */
+.lab.oeuf{background:linear-gradient(135deg,#fbf4e6,#f1e2c4 60%,#e6cfa6)}
+.lab.oeuf .in{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.2));box-shadow:inset 0 0 0 .3mm rgba(150,110,50,.3)}
+.lab.oeuf .glassname{color:#5a3a12}
+.yolk{position:absolute;top:1.2mm;right:1.6mm;z-index:5;width:6mm;height:6mm;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe066,#f4a300);box-shadow:0 0 0 .5mm #fff}
+/* Frais : Menthe glacée */
+.lab.frais{background:radial-gradient(36mm 4.4mm at 62% 0%,rgba(150,240,220,.9),transparent 72%),radial-gradient(26mm 4mm at 35% 100%,rgba(90,200,190,.85),transparent 72%),linear-gradient(135deg,#00796b,#00695c 55%,#004d40)}
+/* Surgelé : Banquise */
+.lab.surg{background:linear-gradient(135deg,#e8f6ff,#bfe3fa 55%,#93cdf2)}
+.lab.surg .in{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.2));box-shadow:inset 0 0 0 .3mm rgba(40,90,150,.3)}
+.lab.surg .glassname{color:#0d2b55}
+.flake{position:absolute;top:.6mm;right:1.6mm;z-index:5;font-size:11pt;line-height:1;color:#2a7fd4}
+.lab.pain .in,.lab.frais .in{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07) 45%,rgba(255,255,255,.14));box-shadow:inset 0 0 0 .3mm rgba(255,255,255,.55),inset 0 .5mm .8mm rgba(255,255,255,.2)}
+.biopill{position:absolute;top:1.3mm;right:1.6mm;z-index:5;background:#43a047;color:#fff;font-weight:800;font-size:6pt;padding:.5mm 1.8mm;border-radius:3mm;box-shadow:0 0 0 .3mm #fff;line-height:1.2}
+
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  header.top,nav,.toolbar,section.tab:not(#t-print),.pagehead,.noprint{display:none!important}
+  main{padding:0;max-width:none}
+  section#t-print{display:block!important}
+  .pages{gap:0;display:block}
+  .pagewrap{box-shadow:none}
+  .page{page-break-after:always;break-after:page}
+  .lab.off{display:none}
+  .lab.unk,.lab.sel{box-shadow:none!important;transform:none}
+  .page .zonehead{color:#aaa}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="wm">Auchan<b>Drive</b></span></div>
+  <h1>Outil création étiquettes <span>Petite-Forêt</span></h1>
+  <nav>
+    <button data-t="t-home" class="on">Accueil</button>
+    <button data-t="t-one">À l'unité</button>
+    <button data-t="t-import">Import Manhattan</button>
+    <button data-t="t-print">Aperçu et impression</button>
+    <button data-t="t-help">Mode d'emploi</button>
+  </nav>
+</header>
+<main>
+
+<section class="tab on" id="t-home">
+  <h2 style="font-size:26px;margin-top:10px">Que voulez-vous faire ?</h2>
+  <div class="choices">
+    <button class="choice" onclick="go('t-one')"><span class="n">1</span><b>Étiquette à l'unité</b><span class="d">Tapez un code article : la photo se met toute seule sur l'étiquette.</span></button>
+    <button class="choice" onclick="go('t-import')"><span class="n">2</span><b>Importer depuis Manhattan</b><span class="d">Déposez l'export : toutes les planches se font, photos comprises.</span></button>
+  </div>
+  <small class="hint">Les photos viennent d'Auchan.fr. Rien à installer : ça marche sur n'importe quel PC, dans Chrome ou Edge.</small>
+</section>
+
+<section class="tab" id="t-help">
+  <h2>Mode d'emploi</h2>
+  <p class="lead">18 étiquettes de 90 × 28 mm par feuille A4, à glisser dans les réglettes.</p>
+  <div class="steps">
+    <div class="step"><b class="n">1</b><h3>Exporter depuis Manhattan</h3><p>Exportez l'affectation des emplacements (fichier « LocationItemAssignment… .csv »). <b>Ne changez pas l'ordre ni le nom des colonnes</b> : laissez l'export par défaut.</p></div>
+    <div class="step"><b class="n">2</b><h3>Importer</h3><p>Onglet « Import Manhattan » : déposez le fichier, puis choisissez les zones et les allées. Les photos se cherchent toutes seules.</p></div>
+    <div class="step"><b class="n">3</b><h3>Vérifier</h3><p>Cliquez sur une étiquette pour l'enlever. Un contour orange signale un produit à vérifier : « Mode sélection » permet de changer son modèle.</p></div>
+    <div class="step"><b class="n">4</b><h3>Imprimer</h3><p><b>Format A4, marges « Aucune », échelle 100 %, « Graphiques d'arrière-plan » coché</b>.</p></div>
+  </div>
+  <div class="alert info"><b>Choix des modèles.</b> G… gros condi, LL fruits et légumes, F… frais, S… surgelé. Les œufs et le pain sont reconnus d'après le libellé. Tout reste modifiable.</div>
+  <div class="alert info"><b>Photos.</b> Elles viennent d'une banque de photos partagée par tous les drives, remplie automatiquement depuis Auchan.fr. Si un produit n'y est pas encore, cliquez sur « Demander les photos » : elles arrivent en une à deux minutes, pour vous et pour tous les autres drives. La première fois, GitHub demande de se connecter (compte gratuit). <a href="https://github.com/matteocoquenet-dot/etiquettes/blob/main/outil/rapport.txt" target="_blank" rel="noopener">Voir le dernier rapport</a>.</div>
+</section>
+
+<section class="tab" id="t-import">
+  <h2>Importer l'export Manhattan</h2>
+  <p class="lead">Fichier CSV « LocationItemAssignment ». Les colonnes sont reconnues par leur titre (Emplacement, Article, Description).</p>
+  <div class="drop" id="drop">📄 Déposez l'export ici, ou <u>cliquez pour le choisir</u><input type="file" id="csv" accept=".csv,text/csv" hidden></div>
+  <div id="importres"></div>
+</section>
+
+<section class="tab" id="t-one">
+  <h2>Étiquette à l'unité</h2>
+  <p class="lead">Tapez le code article, puis Entrée. La photo se met toute seule, et le libellé aussi si l'article était dans un export déjà importé sur ce PC.</p>
+  <div class="card-ui">
+    <div class="row-ui">
+      <label class="f">Code article<input type="text" id="o-code" placeholder="ex. 100979" inputmode="numeric"></label>
+      <label class="f">Libellé<input type="text" id="o-name" class="wide" placeholder="ex. HEPAR PET 6x75CL"></label>
+      <label class="f">Modèle<select id="o-tpl"><option value="gc">Gros condi (rose)</option><option value="fl-auto">Fruits et légumes (auto)</option><option value="fl-fruit">Fruit</option><option value="fl-legume">Légume</option><option value="pain">Pain</option><option value="oeuf">Œufs</option><option value="frais">Frais</option><option value="surg">Surgelé</option></select></label>
+      <label class="f">Emplacement (facultatif)<input type="text" id="o-loc" placeholder="ex. GC01A1" style="min-width:110px"></label>
+    </div>
+    <div class="row-ui" style="margin-top:12px">
+      <label class="f">Autre photo (facultatif)<input type="file" id="o-photo" accept="image/*"></label>
+      <label class="chk"><input type="checkbox" id="o-bio"> Forcer BIO</label>
+      <span class="sp"></span>
+      <button class="btn" id="o-add">Ajouter à la planche</button>
+    </div>
+    <div class="prev1" id="o-prev"></div>
+    <div class="oph" id="o-state"></div>
+  </div>
+  <div class="card-ui"><b>Planche à l'unité :</b> <span id="o-count">0 étiquette</span> &nbsp; <button class="btn sec" id="o-show">Voir et imprimer</button> <button class="btn sec" id="o-clear">Vider</button></div>
+</section>
+
+<section class="tab" id="t-print">
+  <div class="toolbar noprint">
+    <label class="f">Source<select id="p-src"><option value="csv">Export importé</option><option value="one">Planche à l'unité</option></select></label>
+    <div class="f">Zones<details class="msel" id="p-zone"><summary>Toutes</summary><div class="opts"></div></details></div>
+    <div class="f">Allées<details class="msel" id="p-aisle"><summary>Toutes</summary><div class="opts"></div></details></div>
+    <label class="f">Modèle<select id="p-tpl"><option value="auto">Auto</option><option value="gc">Gros condi (rose)</option><option value="fl">Fruits et légumes</option><option value="pain">Pain</option><option value="oeuf">Œufs</option><option value="frais">Frais</option><option value="surg">Surgelé</option></select></label>
+    <label class="chk"><input type="checkbox" id="p-cut" checked> Traits de coupe</label>
+    <label class="chk"><input type="checkbox" id="p-photo" checked> Photos</label>
+    <label class="chk"><input type="checkbox" id="p-unk"> Seulement « à vérifier »</label>
+    <label class="chk"><input type="checkbox" id="p-selmode"> <b>Mode sélection</b></label>
+    <span class="sp"></span>
+    <span id="p-count" class="pill"></span>
+    <button class="btn sec" id="p-reset">Tout remettre</button>
+    <button class="btn" id="p-print">🖨 Imprimer</button>
+  </div>
+  <div id="selbar" class="selbar noprint" style="display:none"><b id="sel-n">0 sélectionnée</b>
+    <button class="btn sec" id="sel-all" type="button">Tout sélectionner (affichées)</button><button class="btn sec" id="sel-none" type="button">Vider la sélection</button>
+    <span class="sp"></span>Appliquer le modèle :
+    <select id="sel-tpl"><option value="gc">Gros condi (rose)</option><option value="fl-fruit">Fruit</option><option value="fl-legume">Légume</option><option value="pain">Pain</option><option value="oeuf">Œufs</option><option value="frais">Frais</option><option value="surg">Surgelé</option><option value="auto">Automatique (annuler)</option></select>
+    <button class="btn" id="sel-apply" type="button">Appliquer</button><button class="btn sec" id="sel-reset" type="button">Effacer les modèles forcés</button></div>
+  <p class="noprint"><small class="hint">Cliquez sur une étiquette pour l'enlever (elle devient pâle) ; recliquez pour la remettre. En <b>Mode sélection</b>, un clic sélectionne l'étiquette pour lui appliquer un autre modèle (valable jusqu'à la fermeture de la page).</small></p>
+  <div class="phbar noprint" id="phbar"><span id="ph-txt"></span><div class="track"><div class="fill" id="ph-fill"></div></div><button class="btn" id="ph-go" type="button">Chercher les photos</button><button class="btn sec" id="ph-copy" type="button">Copier les codes</button><details id="ph-det"><summary>Voir les produits sans photo</summary><ul class="miss" id="ph-list"></ul></details></div>
+  <div class="pages" id="pages"></div>
+</section>
+</main>
+
+<script>
+const C128 = {"codes": ["11011001100", "11001101100", "11001100110", "10010011000", "10010001100", "10001001100", "10011001000", "10011000100", "10001100100", "11001001000", "11001000100", "11000100100", "10110011100", "10011011100", "10011001110", "10111001100", "10011101100", "10011100110", "11001110010", "11001011100", "11001001110", "11011100100", "11001110100", "11101101110", "11101001100", "11100101100", "11100100110", "11101100100", "11100110100", "11100110010", "11011011000", "11011000110", "11000110110", "10100011000", "10001011000", "10001000110", "10110001000", "10001101000", "10001100010", "11010001000", "11000101000", "11000100010", "10110111000", "10110001110", "10001101110", "10111011000", "10111000110", "10001110110", "11101110110", "11010001110", "11000101110", "11011101000", "11011100010", "11011101110", "11101011000", "11101000110", "11100010110", "11101101000", "11101100010", "11100011010", "11101111010", "11001000010", "11110001010", "10100110000", "10100001100", "10010110000", "10010000110", "10000101100", "10000100110", "10110010000", "10110000100", "10011010000", "10011000010", "10000110100", "10000110010", "11000010010", "11001010000", "11110111010", "11000010100", "10001111010", "10100111100", "10010111100", "10010011110", "10111100100", "10011110100", "10011110010", "11110100100", "11110010100", "11110010010", "11011011110", "11011110110", "11110110110", "10101111000", "10100011110", "10001011110", "10111101000", "10111100010", "11110101000", "11110100010", "10111011110", "10111101110", "11101011110", "11110101110", "11010000100", "11010010000", "11010011100"], "stop": "11000111010"};
+const KW = {"_info": "Base de mots-clés pour classer un libellé Manhattan en fruit ou légume. Comparaison sans accents, sans majuscules, mots entiers, pluriels acceptés (s/x). Les expressions de plusieurs mots sont testées avant les mots seuls. Si rien ne correspond : catégorie 'inconnu' (étiquette légume par défaut, signalée dans l'aperçu). BIO : détecté si le mot 'bio' apparaît seul dans le libellé.", "bio": ["bio", "biologique", "ab", "agriculture biologique"], "priorite_legume": ["pomme de terre", "pommes de terre", "pdt", "p de terre", "p.d.terre", "patate douce", "tomate cerise", "tomates cerises", "tomate", "avocat", "olive", "poivron", "piment", "courge", "potiron", "potimarron", "butternut", "citrouille", "concombre", "cornichon", "aubergine", "courgette", "mais doux", "epi de mais"], "fruits": ["abricot", "abricot sec", "abricots secs", "agrumes", "airelle", "amande", "amandes", "ananas", "ananas victoria", "anone", "arbouse", "arbouses", "argousier", "ariane", "avocat", "babaco", "baie de goji", "baies", "baies de sureau", "banane", "banane fressinette", "banane plantain", "belchard", "bergamote", "bigarade", "bigarreau", "boskoop", "braeburn", "brugnon", "canada", "canistel", "canneberge", "carambole", "cassis", "cedrat", "cerise", "cerise griotte", "cerises", "chantecler", "chasselas", "chataigne", "chayote fruit", "cherimole", "chérimole", "ciflorette", "citron", "citron caviar", "citron vert", "clementine", "clementine corse", "coco", "coing", "combava", "corbeille de fruits", "corossol", "cranberry", "cynorhodon", "datte", "dattes medjool", "durian", "elstar", "feijoa", "feijoas", "figue", "figue de barbarie", "figue fraiche", "figues seches", "fraise", "fraise des bois", "fraise gariguette", "fraises", "framboise", "framboises", "fruit", "fruit de la passion", "fruit du dragon", "fruits", "fruits rouges", "fruits secs", "fuji", "gala", "gariguette", "goji", "golden", "goyave", "granny", "granny smith", "grenade", "grenadille", "griotte", "groseille", "groseille a maquereau", "groseilles", "honeycrisp", "jacquier", "jazz", "jonagold", "jujube", "kaki", "kiwai", "kiwi", "kiwi gold", "kumquat", "lime", "litchi", "litchis", "longane", "lychee", "mandarine", "mangoustan", "mangoustans", "mangue", "mangue avion", "mara des bois", "maracuja", "marron", "melon", "melon charentais", "melon galia", "melon jaune", "melon vert", "mirabelle", "mure", "mures sauvages", "muscat", "myrtille", "myrtilles", "myrtilles sauvages", "nashi", "nectarine", "nectarines", "nefle", "noisette", "noix", "noix de cajou", "noix de coco", "noix de macadamia", "noix de pecan", "noix du bresil", "orange", "orange a jus", "orange navel", "orange sanguine", "oranges a jus", "pamplemousse", "papaye", "pasteque", "pastèque", "pecan", "peche", "peche de vigne", "peche plate", "peches", "persimon", "physalis", "pignon", "pink lady", "pistache", "pitaya", "poire", "poire abate", "poire comice", "poire conference", "poire guyot", "poire passe crassane", "poire williams", "poires", "pomelo", "pomme", "pomme gala", "pommes", "pommes cannelle", "prune", "prune d ente", "pruneau", "pruneaux", "pêche", "quetsche", "raisin", "raisin blanc", "raisin italia", "raisin noir", "raisin sans pepins", "raisin sec", "raisins secs", "ramboutan", "red delicious", "reine claude", "reinette", "rhubarbe", "salade de fruits", "salak", "sapotille", "sureau", "tamarillo", "tamarin", "tangelo", "tangerine", "tentation", "yuzu"], "legumes": ["agata", "ail", "ail blanc", "ail des ours", "ail nouveau", "ail rose", "ail violet", "algues", "amandine", "aneth", "aromate", "aromates", "artichaut", "artichaut poivrade", "artichaut violet", "asperge", "asperges blanches", "asperges vertes", "aubergine", "avocat", "basilic", "batavia", "batavia blonde", "bette", "betterave", "betterave chioggia", "betterave cuite", "betterave rouge", "bintje", "blette", "blettes", "bok choy", "bouquet garni", "broccoli", "brocoli", "brocoli violet", "brocolis", "butternut", "cardon", "carotte", "carotte fane", "carotte jaune", "carotte violette", "carottes", "carottes nouvelles", "carottes rapees", "cebette", "cebettes", "celeri", "celeri branche", "celeri rave", "cepe", "cepes", "cerfeuil", "cerfeuil frais", "cerfeuil tubereux", "champignon", "champignon blanc", "champignon brun", "champignon de paris", "champignons", "champignons de paris", "champignons forestiers", "chanterelle", "charlotte", "chataigne d eau", "chayote", "chicon", "chicons", "chou", "chou blanc", "chou cabus", "chou chinois", "chou de bruxelles", "chou fleur", "chou fleur violet", "chou frise", "chou kale", "chou kale frise", "chou pointu", "chou rave", "chou romanesco", "chou rouge", "chou vert", "choux de bruxelles", "choux fleurs", "christophine", "christophines", "ciboule", "ciboulette", "cima di rapa", "citronnelle", "citrouille", "coeur de boeuf", "concombre", "coriandre", "cornichon", "cornichons", "courge", "courge butternut", "courge longue", "courge musquee", "courge spaghetti", "courgette", "courgette ronde", "courgettes", "cresson", "cresson de fontaine", "crosne", "crudites", "curcuma", "daikon", "echalion", "echalote", "echalotes", "edamame", "endive", "endives", "epi de mais", "epinard", "epinards", "estragon", "fenouil", "feuille de chene", "feve", "feves", "fines herbes", "flageolet", "flageolets", "frisee", "fève", "germes de soja", "gingembre", "giraumon", "girolle", "girolles", "gombo", "grenaille", "haricot", "haricot beurre", "haricot blanc", "haricot coco", "haricot mungo", "haricot plat", "haricot rouge", "haricot vert", "haricots", "haricots cocos", "haricots plats", "haricots verts", "herbes fraiches", "iceberg", "igname", "jardiniere", "jeunes pousses", "julienne", "kale", "laitue", "laurier", "legume", "legumes", "legumes a potage", "legumes pour soupe", "legumes vapeur", "lentille", "lentille corail", "lentille verte", "lentilles", "lentilles du puy", "lentilles vertes", "lingot", "lingots", "livèche", "lollo", "lollo rossa", "mache", "mais", "mais doux", "mange tout", "manioc", "marjolaine", "melange de legumes", "melange de salades", "menthe", "mesclun", "mini concombre", "mini legumes", "mogette", "mona lisa", "monalisa", "morille", "navet", "navet boule d or", "navet violet", "navets", "nicola", "oignon", "oignon blanc", "oignon jaune", "oignon nouveau", "oignon rouge", "oignons", "oignons nouveaux", "okra", "olive", "olives", "olivette", "origan", "oseille", "pak choi", "panais", "panais blanc", "patate douce", "patates douces", "patisson", "pdt", "pe tsai", "persil", "persil frise", "persil plat", "petit pois", "petits pois", "pied de mouton", "piment", "piment d espelette frais", "piments", "plantes aromatiques", "pleurote", "pleurotes", "poelee", "poelee de legumes", "poireau", "poireaux", "pois", "pois casses", "pois chiche", "pois chiches", "pois gourmand", "pois gourmands", "poivron", "poivron jaune", "poivron rouge", "poivron vert", "poivrons", "pomme de terre", "pomme de terre a chair ferme", "pomme de terre de consommation", "pomme de terre grenaille", "pomme de terre nouvelle", "pommes de terre", "pot au feu", "potage", "potimarron", "potiron", "pourpier", "pousse", "pousses d epinard", "pousses de bambou", "pousses de soja", "radis", "radis noir", "radis red meat", "radis rose", "raifort", "ratatouille", "ratte", "romaine", "romanesco", "romarin", "roquette", "roseval", "rutabaga", "salade", "salade en sachet", "salades", "salicorne", "salsifis", "sarriette", "sauge", "scarole", "scorsonere", "shiitake", "soja", "soupe", "sucrine", "sucrines", "taro", "tendre pousse", "thym", "tomate", "tomate allongee", "tomate ancienne", "tomate cerise", "tomate coeur de boeuf", "tomate grappe", "tomate olivette", "tomate roma", "tomates", "tomates anciennes", "tomates cerises", "tomates grappe", "topinambour", "topinambours", "trevise", "trompette de la mort", "verveine", "vitelotte", "wasabi"], "abreviations": {"pdt": "pomme de terre", "p.d.terre": "pomme de terre", "p de terre": "pomme de terre", "ch.": "chou", "ch fleur": "chou fleur", "tom": "tomate", "tom.": "tomate", "carot": "carotte", "clem": "clementine", "clem.": "clementine", "mand": "mandarine", "pamp": "pamplemousse", "champ": "champignon", "champ.": "champignon", "sal": "salade", "oig": "oignon"}, "pain": ["bagel", "bagels", "baguette", "baguette tradition", "baguettine", "batard", "boule de campagne", "boule de pain", "bridor", "brioche", "brioche suisse", "brioche tranchee", "brioche tressee", "brioche vendeenne", "brioches", "briochette", "burger buns", "chapati", "chausson aux pommes", "chocolatine", "ciabatta", "croissant", "croissant aux amandes", "croissants", "crumpet", "demi baguette", "english muffin", "escargot aux raisins", "ficelle", "flute de pain", "focaccia", "fouace", "fougasse", "galette des rois", "harry s", "harrys", "jacquet", "ker cadelac brioche", "khobz", "kouign amann", "la boulangere", "matlouh", "mini croissant", "mini pain", "muffin anglais", "muffins anglais", "naan nature", "pain", "pain a burger", "pain a hot dog", "pain a sandwich", "pain arabe", "pain au chocolat", "pain au lait", "pain au levain", "pain au mais", "pain au son", "pain au sucre", "pain aux cereales", "pain aux figues", "pain aux graines", "pain aux noix", "pain aux olives", "pain aux raisins", "pain bagnat", "pain bio", "pain blanc", "pain brioche", "pain burger", "pain campagne", "pain complet", "pain d antan", "pain d epeautre", "pain de campagne", "pain de mais", "pain de mie", "pain de mie complet", "pain de mie extra moelleux", "pain de mie nature", "pain de mie suedois", "pain de mie tranche", "pain de seigle", "pain de tradition", "pain grec", "pain hamburger", "pain hot dog", "pain italien", "pain libanais", "pain multicereales", "pain naan", "pain nordique", "pain panini", "pain pita", "pain polaire", "pain sans croute", "pain sans gluten", "pain suedois", "pain suisse", "pain tradition", "pain tranche", "pain viennois", "pains au chocolat", "pains au lait", "panini", "pasquier", "petit pain", "petits pains", "pita", "pitch", "viennoiserie", "viennoiseries"], "pain_exclure": ["aperitif", "beurre", "biscotte", "biscottes", "chapelure", "chips", "coeurs de palmiers", "crouton", "croutons", "levure", "pain azyme", "pain d epices", "pain de poisson", "pain de savon", "pain de sucre", "pain de viande", "pain grille", "pain surprise", "pate a pain", "pates", "sauce", "sticks", "terrine", "vermicelles"], "fl_exclure": ["alcool", "aromatise", "aromatisee", "arome", "bain", "barre", "barres", "biere", "bieres", "biscuit", "biscuits", "bocal", "boisson", "bonbon", "bonbons", "bougie", "cereales", "chips", "chocolat", "chutney", "cidre", "compote", "confiture", "conserve", "creme", "croquettes", "dentifrice", "desodorisant", "dessert", "eau", "eau de source", "eau minerale", "fromage", "fruits au sirop", "gateau", "gel douche", "gelee", "glace", "gout", "houmous", "huile", "infusion", "jus", "ketchup", "lave glace", "lessive", "limonade", "liqueur", "litiere", "muesli", "nectar", "nougat", "parfum", "pate de fruits", "patee", "pates", "pesto", "pizza", "pur jus", "puree de", "quiche", "sauce", "saveur", "savon", "senteur", "shampoing", "sirop", "smoothie", "soda", "sorbet", "soupe", "surgele", "surgeles", "tapenade", "tarte", "the", "tisane", "veloute", "vin", "vinaigre", "yaourt", "yaourt aux fruits", "yaourts"]};
+
+/* ---------- Code 128 ---------- */
+function c128values(s){
+  const v=[];
+  if(/^\d+$/.test(s) && s.length>=4){
+    if(s.length%2===0){v.push(105);for(let i=0;i<s.length;i+=2)v.push(+s.substr(i,2));}
+    else{v.push(104);v.push(s.charCodeAt(0)-32);v.push(99);for(let i=1;i<s.length;i+=2)v.push(+s.substr(i,2));}
+  }else{v.push(104);for(const ch of s){const c=ch.charCodeAt(0);v.push(c>=32&&c<128?c-32:0);}}
+  let sum=v[0];for(let i=1;i<v.length;i++)sum+=i*v[i];v.push(sum%103);return v;
+}
+function barcodeSVG(s){
+  const pat=c128values(String(s)).map(x=>C128.codes[x]).join('')+C128.stop+'11';
+  let x=0,r='';
+  while(x<pat.length){if(pat[x]==='1'){let w=1;while(pat[x+w]==='1')w++;r+=`<rect x="${x}" y="0" width="${w}" height="40"/>`;x+=w;}else x++;}
+  return `<svg class="bc" viewBox="0 0 ${pat.length} 40" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${r}</svg>`;
+}
+
+/* ---------- Libellés ---------- */
+function decodeEnt(s){const t=document.createElement('textarea');t.innerHTML=s;return t.value;}
+// Manhattan coupe les libellés longs en 2 morceaux de 30 caractères séparés par une espace (« POI VRE ») : on recolle.
+let VOCAB=new Map();
+const STOPW=new Set(['DE','LE','LA','LES','ET','AU','AUX','EN','DU','DES','POUR','SANS','AVEC','SUR']);
+const isCut=d=>d.length>31&&d[30]===' '&&d[29]!==' '&&d[31]!==' ';
+function buildVocab(list){VOCAB=new Map();for(const raw of list){const d=decodeEnt(raw.trim()).replace(/\s+/g,' ');let t=d.split(' ');if(isCut(d))t=d.slice(0,30).split(' ').slice(0,-1).concat(d.slice(31).split(' ').slice(1));for(const w of t)if(w)VOCAB.set(w,(VOCAB.get(w)||0)+1);}}
+const vc=w=>VOCAB.get(w)||0;
+function fixSplit(d){
+  if(!isCut(d))return d;
+  const L=d.slice(0,30).split(' ').pop(),R=d.slice(31).split(' ')[0],m=d.slice(0,30)+d.slice(31);
+  if(vc(L+R))return m;                          // le mot recollé existe ailleurs dans l'export
+  if(vc(L)&&vc(R))return d;                     // deux vrais mots
+  if(R.length===1)return m;                     // « 136 G » → « 136G »
+  if(STOPW.has(L)&&R.length>=3)return d;        // « DE TROPEA »
+  if(/[A-Z]$/.test(L)&&/^\d/.test(R)&&L.length>=3)return d; // « CONSOMMATION 5KG »
+  if(vc(L)&&L.length>=5&&R.length>=4)return d;
+  if(STOPW.has(R)&&L.length>=4)return d;
+  return m;
+}
+function cleanName(d,fix){d=decodeEnt((d||'').trim()).replace(/\s+/g,' ');return fix?fixSplit(d):d;}
+function norm(s){return s.toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hasWord(lib,k){k=norm(k);if(!k)return false;return new RegExp('(^| )'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|x)?( |$)').test(lib);}
+const KW_SORTED=[...KW.fruits.map(k=>[k,'fruit']),...KW.legumes.map(k=>[k,'legume'])].sort((a,b)=>norm(b[0]).length-norm(a[0]).length);
+function classify(name){
+  let lib=norm(name);
+  for(const [a,full] of Object.entries(KW.abreviations)){const na=norm(a);if(na)lib=lib.replace(new RegExp('(^| )'+na+'( |$)','g'),'$1'+norm(full)+'$2');}
+  const bio=KW.bio.some(b=>hasWord(lib,b));
+  const libX=lib.replace(/ (a|pour le|pour) jus( |$)/g,' ');
+  if(/\d+ ?x ?\d+ ?cl( |$)|(^| )\d+ ?cl( |$)|(^| )\d+( \d+)? ?d( |$)|(^| )(biere|bieres|ruby|ipa|lager|pils|pilsner|cervoise|castel|leffe|1664|kronenbourg|heineken|desperados|affligem|grimbergen|pelforth|goudale|chouffe|hoegaarden|corona|carlsberg|tourtel|jupiler|chimay|karmeliet|kwak|duvel|delirium|mort subite|kriek|gueuze|cidre|vin|apero|aperitif|spritz|rhum|vodka|whisky|liqueur|alcool)( |$)/.test(libX))return {cat:'legume',bio,known:false};   // boissons alcoolisées (degré « 5.5D », marques de bière…)   // « orange à jus » reste un fruit
+  if((KW.fl_exclure||[]).some(k=>hasWord(libX,norm(k))))return {cat:'legume',bio,known:false};   // jus, bière, compote… : pas un fruit/légume frais
+  for(const k of KW.priorite_legume) if(hasWord(lib,k)) return {cat:'legume',bio,known:true};
+  for(const [k,c] of KW_SORTED) if(hasWord(lib,k)) return {cat:c,bio,known:true};
+  return {cat:'legume',bio,known:false};
+}
+
+/* ---------- Rendu d'une étiquette ---------- */
+/* ---------- Photos automatiques ---------- */
+const PH={};                      // code -> ok | absent | wait
+let DB={};                        // banque de photos partagée (photos.json)
+const REPO='matteocoquenet-dot/etiquettes';
+let MAN=new Map();                // code -> {loc,name} d'après les exports Manhattan
+const CODE_OK=/^[0-9A-Za-z_-]{1,30}$/;
+const line=it=>it.code+'\t'+it.name.replace(/[\t\r\n]/g,' ');
+let PHV=Date.now();
+function labelHTML(it,tpl,opts){
+  const st=PH[it.code], wait=!it.photo&&opts.photos&&st==='wait';
+  const photoSrc = it.photo || (opts.photos&&st==='ok'&&DB[it.code] ? DB[it.code].url : '');
+  const nameCls = it.name.length>38 ? 'glassname long' : 'glassname';
+  let cls='lab', extra='';
+  if(tpl==='gc'){cls+=' gc';}
+  else if(tpl==='pain'){cls+=' pain';}
+  else if(tpl==='oeuf'){cls+=' oeuf';extra='<div class="yolk"></div>';}
+  else if(tpl==='frais'){cls+=' frais';}
+  else if(tpl==='surg'){cls+=' surg';extra='<div class="flake">❄</div>';}
+  else{const c=it.cls||classify(it.name);cls+=' fl '+(it.forceCat||c.cat);if(c.bio||it.bio)extra='<div class="biopill">BIO</div>';if(!c.known&&!it.forceCat)cls+=' unk';}
+  const photo = photoSrc ? `<div class="photo"><img src="${esc(photoSrc)}" alt="" onerror="photoFail(this)"></div>` : wait ? '<div class="photo"><div class="spin"></div></div>' : '';
+  if(photoSrc||wait) cls+=' has-photo';
+  return `<div class="${cls}" data-k="${esc(it.key)}" data-c="${esc(it.code)}">${extra}<div class="in">${photo}<div class="stack"><div class="${nameCls}">${esc(it.name)}</div><div class="lcard"><div class="lcode">${barcodeSVG(it.code)}<div class="num">${esc(it.code)}</div></div></div></div></div></div>`;
+}
+function photoFail(img){const lab=img.closest('.lab');img.parentNode.remove();if(lab)lab.classList.remove('has-photo');}
+
+/* ---------- État ---------- */
+const S={csv:[],one:[],off:new Set(),fix:true,fileName:''};
+function locKey(l){return l.replace(/(\d+)/g,m=>m.padStart(4,'0'));}
+function zoneOf(l){return (l.match(/^[A-Za-z]+/)||[''])[0].toUpperCase();}
+function aisleOf(l){return (l.match(/^[A-Za-z]+\d+/)||[l])[0].toUpperCase();}
+const PAIN_KW=[...KW.pain].map(norm).sort((a,b)=>b.length-a.length);
+const PAIN_NO=[...KW.pain_exclure].map(norm);
+function isPain(n){if(PAIN_NO.some(k=>hasWord(n,k)))return false;return PAIN_KW.some(k=>hasWord(n,k));}
+let OVR={};try{localStorage.removeItem('etq-modeles')}catch(e){}   // modèles forcés : seulement pour la session en cours
+function saveOvr(){}
+function resolveTpl(it,tplSel){
+  if(it.tpl)return {t:it.tpl,cat:it.forceCat};
+  const o=OVR[it.code];
+  if(o){if(o==='fl-fruit')return {t:'fl',cat:'fruit',forced:1};if(o==='fl-legume')return {t:'fl',cat:'legume',forced:1};return {t:o,forced:1};}
+  if(tplSel!=='auto')return {t:tplSel};
+  return {t:autoTpl(it)};
+}
+function needsCheck(it,tplSel){
+  if(it.tpl||OVR[it.code]||tplSel!=='auto')return false;
+  const t=autoTpl(it);
+  return (zoneOf(it.loc)==='LL'&&t==='gc')||(t==='fl'&&!classify(it.name).known);
+}
+function autoTpl(it){
+  const z=zoneOf(it.loc),n=norm(it.name);
+  const oeuf=/(^| )(oeufs?|ponte|jour de ponte|oeufs? de caille|cocorette|matines)( |$)/.test(n)&&!/creme aux oeufs|mousse aux oeufs|pates aux oeufs|aux oeufs frais/.test(n);
+  if(oeuf&&!z.startsWith('F'))return 'oeuf';
+  if(z.startsWith('S'))return 'surg';
+  if(z==='LL')return classify(it.name).known?'fl':'gc';   // produit non reconnu en LL (bières…) : gros condi, signalé « à vérifier »
+  if(isPain(n)&&!z.startsWith('F'))return 'pain';   // quel que soit l'emplacement : la base de mots-clés décide
+  if(z.startsWith('F'))return 'frais';
+  return 'gc';
+}
+
+/* ---------- Import CSV ---------- */
+function parseCSV(text){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c==='"')q=true;else if(c===','||c===';'&&false){row.push(f);f='';}
+    else if(c==='\n'){row.push(f);rows.push(row);row=[];f='';}
+    else if(c!=='\r')f+=c;}
+  if(f||row.length){row.push(f);rows.push(row);}
+  return rows;
+}
+function findCol(head,names){const h=head.map(x=>norm(x));for(const n of names){const i=h.indexOf(norm(n));if(i>=0)return i;}return -1;}
+function importText(text,fileName){
+  text=text.replace(/^﻿/,'');
+  let rows=parseCSV(text);
+  if(rows.length&&rows[0].length<3&&text.includes(';')){rows=parseCSV(text.replace(/;/g,','));}
+  const head=rows[0]||[];
+  const cLoc=findCol(head,['Emplacement','Affichage emplacement']),cArt=findCol(head,['Article','Code article','SKU']),cDes=findCol(head,['Description','Libelle','Libellé']);
+  const out=document.getElementById('importres');
+  const miss=[];if(cLoc<0)miss.push('Emplacement');if(cArt<0)miss.push('Article');if(cDes<0)miss.push('Description');
+  if(miss.length){out.innerHTML=`<div class="alert" style="margin-top:14px"><b>Colonne introuvable : ${miss.join(', ')}.</b> Vérifiez que c'est bien l'export « affectation des emplacements » de Manhattan, sans colonnes renommées.</div>`;return;}
+  buildVocab(rows.slice(1).map(r=>(r&&r[cDes])||''));
+  const items=[];let empty=0;
+  for(let i=1;i<rows.length;i++){const r=rows[i];if(!r||r.length<2)continue;
+    const code=(r[cArt]||'').trim();if(!code){empty++;continue;}
+    const loc=(r[cLoc]||'').trim();const raw=r[cDes]||'';
+    const key=loc+'|'+code+'|'+i;
+    items.push({key,loc,code,raw,name:cleanName(raw,S.fix)});}
+  items.sort((a,b)=>locKey(a.loc)<locKey(b.loc)?-1:locKey(a.loc)>locKey(b.loc)?1:0);
+  S.csv=items;S.off.clear();SELK.clear();SEL.zone.clear();SEL.aisle.clear();S.fileName=fileName;remember();
+  const zones=[...new Set(items.map(i=>zoneOf(i.loc)))];
+  out.innerHTML=`<div class="card-ui" style="margin-top:14px"><b>✅ ${esc(fileName)}</b>
+   <div class="stats"><span class="pill">${items.length} étiquettes</span><span class="pill">${zones.length} zones</span><span class="pill">${empty} emplacements vides ignorés</span></div>
+   <label class="chk"><input type="checkbox" id="fixsplit" ${S.fix?'checked':''}> Recoller les mots coupés par Manhattan (ex. « POI VRE » → « POIVRE »)</label>
+   <div style="margin-top:12px"><button class="btn" onclick="go('t-print');document.getElementById('p-src').value='csv';fillFilters();render()">Voir l'aperçu →</button></div></div>`;
+  document.getElementById('fixsplit').onchange=e=>{S.fix=e.target.checked;S.csv.forEach(it=>it.name=cleanName(it.raw,S.fix));remember();};
+  fillFilters();
+}
+const drop=document.getElementById('drop'),csvIn=document.getElementById('csv');
+drop.onclick=()=>csvIn.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])readFile(e.dataTransfer.files[0]);};
+csvIn.onchange=()=>{if(csvIn.files[0])readFile(csvIn.files[0]);csvIn.value='';};
+function readFile(f){const r=new FileReader();r.onload=()=>{let t=r.result;if(t.includes('�')){const r2=new FileReader();r2.onload=()=>importText(r2.result,f.name);r2.readAsText(f,'windows-1252');}else importText(t,f.name);};r.readAsText(f,'utf-8');}
+
+/* ---------- Filtres + rendu des planches ---------- */
+const $=id=>document.getElementById(id);
+function srcItems(){return $('p-src').value==='one'?S.one:S.csv;}
+const SEL={zone:new Set(),aisle:new Set()};
+const inZone=i=>!SEL.zone.size||SEL.zone.has(zoneOf(i.loc));
+const inAisle=i=>!SEL.aisle.size||SEL.aisle.has(aisleOf(i.loc));
+function buildMsel(id,key,values){
+  const d=$(id),box=d.querySelector('.opts');
+  for(const v of [...SEL[key]]) if(!values.includes(v)) SEL[key].delete(v);
+  box.innerHTML='<div class="mbtn"><button type="button" data-a="all">Tout</button><button type="button" data-a="none">Aucun</button></div>'+
+    values.map(v=>`<label class="mopt"><input type="checkbox" value="${esc(v)}" ${SEL[key].has(v)?'checked':''}> ${esc(v)}</label>`).join('');
+  d.querySelector('summary').textContent=SEL[key].size?(SEL[key].size<=3?[...SEL[key]].join(', '):SEL[key].size+' choisies'):'Toutes';
+  box.onchange=e=>{const v=e.target.value;if(e.target.checked)SEL[key].add(v);else SEL[key].delete(v);if(key==='zone')fillFilters();else d.querySelector('summary').textContent=SEL[key].size?(SEL[key].size<=3?[...SEL[key]].join(', '):SEL[key].size+' choisies'):'Toutes';render();};
+  box.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;e.preventDefault();SEL[key]=a==='all'?new Set(values):new Set();if(key==='zone')fillFilters();else buildMsel(id,key,values);render();};
+}
+function remember(){S.csv.forEach(i=>MAN.set(i.code,{loc:i.loc,name:i.name}));try{localStorage.setItem('etq-libelles',JSON.stringify([...MAN].slice(-6000)))}catch(e){}}
+function fillFilters(){
+  const items=srcItems();
+  const zones=[...new Set(items.map(i=>zoneOf(i.loc)))].filter(Boolean).sort();
+  buildMsel('p-zone','zone',zones);
+  const aisles=[...new Set(items.filter(inZone).map(i=>aisleOf(i.loc)))].filter(Boolean).sort((p,q)=>locKey(p)<locKey(q)?-1:1);
+  buildMsel('p-aisle','aisle',aisles);
+}
+function one(it){const tplSel=$('p-tpl').value,opts={photos:$('p-photo').checked};const r=resolveTpl(it,tplSel);let h=labelHTML(r.cat?Object.assign({},it,{forceCat:r.cat}):it,r.t,opts);let x='';if(S.off.has(it.key))x+=' off';if(SELK.has(it.key))x+=' sel';if(needsCheck(it,tplSel)&&!h.includes(' unk'))x+=' unk';if(x)h=h.replace('class="lab','class="lab'+x);return h;}
+function render(){
+  let items=srcItems().filter(i=>inZone(i)&&inAisle(i));
+  const tplSel=$('p-tpl').value;
+  if($('p-unk').checked) items=items.filter(it=>needsCheck(it,tplSel));
+  VISIBLE=items;askPhotos();
+  const box=$('pages');
+  if(!items.length){box.innerHTML='<div class="empty">'+($('p-unk').checked?'Rien à vérifier 👍':'Aucune étiquette. Importez un export ou ajoutez des étiquettes à l\'unité.')+'</div>';$('p-count').textContent='';updSelBar();return;}
+  let html='';
+  for(let p=0;p<items.length;p+=18){
+    const chunk=items.slice(p,p+18);
+    const aisles=[...new Set(chunk.map(i=>aisleOf(i.loc)))].filter(Boolean);
+    const head=aisles.length?(aisles.length>1?aisles[0]+' → '+aisles[aisles.length-1]:aisles[0]):'';
+    html+=`<div class="pagehead">Feuille ${p/18+1} / ${Math.ceil(items.length/18)}${head?' · '+head:''}</div><div class="pagewrap"><div class="page screen ${$('p-cut').checked?'cut':''}"><div class="zonehead">${esc(head)}</div><div class="sheet">`+
+      chunk.map(one).join('')+'</div></div></div>';
+  }
+  box.innerHTML=html;
+  const unk=box.querySelectorAll('.lab.unk').length;
+  updSelBar();
+  const nOn=items.length-items.filter(i=>S.off.has(i.key)).length;
+  $('p-count').textContent=`${nOn} étiquette${nOn>1?'s':''} · ${Math.ceil(items.length/18)} feuille${items.length>18?'s':''}`+(unk?` · ${unk} à vérifier (orange)`:'');
+  $('p-count').className='pill'+(unk?' w':'');
+}
+let VISIBLE=[];const SELK=new Set();
+$('pages').onclick=e=>{const l=e.target.closest('.lab');if(!l)return;const k=l.dataset.k;
+  if($('p-selmode').checked){if(SELK.has(k))SELK.delete(k);else SELK.add(k);l.classList.toggle('sel');updSelBar();return;}
+  if(S.off.has(k))S.off.delete(k);else S.off.add(k);l.classList.toggle('off');};
+function updSelBar(){const on=$('p-selmode').checked;$('selbar').style.display=on?'flex':'none';$('sel-n').textContent=SELK.size+' sélectionnée'+(SELK.size>1?'s':'');
+  const n=Object.keys(OVR).length;$('sel-reset').textContent='Effacer les modèles forcés'+(n?` (${n})`:'');}
+$('p-selmode').onchange=()=>{if(!$('p-selmode').checked)SELK.clear();render();};
+$('sel-all').onclick=()=>{VISIBLE.forEach(i=>SELK.add(i.key));render();};
+$('sel-none').onclick=()=>{SELK.clear();render();};
+$('sel-apply').onclick=()=>{const v=$('sel-tpl').value;const all=[...S.csv,...S.one];
+  all.forEach(i=>{if(SELK.has(i.key)){if(v==='auto')delete OVR[i.code];else OVR[i.code]=v;}});saveOvr();SELK.clear();render();};
+$('sel-reset').onclick=()=>{if(!Object.keys(OVR).length)return;OVR={};saveOvr();render();};
+['p-src'].forEach(id=>$(id).onchange=()=>{fillFilters();render();});
+['p-tpl','p-cut','p-photo','p-unk'].forEach(id=>$(id).onchange=render);
+$('p-reset').onclick=()=>{S.off.clear();render();};
+/* ---------- Banque de photos partagée ---------- */
+const uniq=l=>[...new Map(l.filter(i=>!i.photo&&CODE_OK.test(i.code)).map(i=>[i.code,i])).values()];
+let WAIT={};try{WAIT=JSON.parse(localStorage.getItem('etq-attente')||'{}')}catch(e){}
+function saveWait(){try{localStorage.setItem('etq-attente',JSON.stringify(WAIT))}catch(e){}}
+function stOf(c){const d=DB[c];if(d&&d.url)return 'ok';if(WAIT[c]&&Date.now()-WAIT[c]<15*60e3)return 'wait';if(d&&d.absent)return 'absent';return '';}
+let dbOK=false;
+async function loadDB(){
+  try{const r=await fetch('photos.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;DB=await r.json();dbOK=true;}catch(e){}
+  const changed=[];
+  for(const c of new Set([...Object.keys(PH),...Object.keys(WAIT),...VISIBLE.map(i=>i.code),$('o-code').value.trim()])){if(!c)continue;
+    if(DB[c]&&(DB[c].url||DB[c].absent>=new Date(WAIT[c]||0).toISOString().slice(0,10))&&WAIT[c]){delete WAIT[c];}
+    const st=stOf(c);if(PH[c]!==st){PH[c]=st;changed.push(c);}}
+  saveWait();changed.forEach(onPhoto);phBar();
+  if(Object.keys(WAIT).length)setTimeout(loadDB,20000);
+}
+function askPhotos(){for(const i of VISIBLE)PH[i.code]=stOf(i.code);phBar();}
+function demander(list){                 // ouvre une demande GitHub pré-remplie ; le robot cherche et répond
+  list=list.slice(0,400);
+  let body='Codes à chercher (une ligne par produit) :\n\n'+list.map(i=>i.code+' ; '+(i.name||'').replace(/[\r\n]/g,' ')).join('\n');
+  if(encodeURIComponent(body).length>7000)body='Codes à chercher :\n\n'+list.map(i=>i.code).join(' ');
+  window.open(`https://github.com/${REPO}/issues/new?title=${encodeURIComponent('Photos ('+list.length+' produit'+(list.length>1?'s':'')+')')}&body=${encodeURIComponent(body)}`,'_blank','noopener');
+  const t=Date.now();list.forEach(i=>{WAIT[i.code]=t;PH[i.code]='wait';onPhoto(i.code);});saveWait();phBar();setTimeout(loadDB,30000);
+}
+function phBar(){
+  const l=$('p-photo').checked?uniq(VISIBLE):[],b=$('phbar');b.classList.toggle('on',l.length>0);if(!l.length)return;
+  const c=st=>l.filter(i=>PH[i.code]===st),ok=c('ok').length,w=c('wait').length,ko=c('absent'),un=l.filter(i=>!PH[i.code]);
+  b.classList.toggle('done',!w&&!un.length);
+  $('ph-txt').innerHTML=!dbOK?'<b>Chargement de la banque de photos…</b>':
+    `<b>${ok} photo${ok>1?'s':''} sur ${l.length}</b>`+(w?` · ${w} en cours de recherche (1 à 2 min, la page se met à jour toute seule)`:'')+(un.length?` · ${un.length} jamais cherchée${un.length>1?'s':''}`:'')+(ko.length?` · ${ko.length} introuvable${ko.length>1?'s':''} sur Auchan.fr`:'')+(!w&&!un.length&&!ko.length?' ✓':'');
+  $('ph-fill').style.width=(100*(l.length-w-un.length)/l.length)+'%';
+  $('ph-go').style.display=un.length?'':'none';$('ph-go').textContent=un.length>400?'Demander les 400 premières':`Demander ${un.length>1?'les '+un.length+' photos':'la photo'}`;
+  $('ph-copy').style.display=un.length?'':'none';
+  $('ph-det').style.display=ko.length?'':'none';
+  $('ph-list').innerHTML=ko.map(i=>`<li>${esc(i.loc)} ${esc(i.code)} ${esc(i.name)}</li>`).join('');
+}
+$('ph-go').onclick=()=>demander(uniq(VISIBLE).filter(i=>!PH[i.code]));
+$('ph-copy').onclick=()=>{const t=uniq(VISIBLE).filter(i=>!PH[i.code]).map(i=>i.code).join(' ');navigator.clipboard.writeText(t).then(()=>{$('ph-copy').textContent='Copié ✓';setTimeout(()=>$('ph-copy').textContent='Copier les codes',2000);});};
+function onPhoto(code){
+  for(const el of $('pages').querySelectorAll(`.lab[data-c="${CSS.escape(code)}"]`)){const it=VISIBLE.find(i=>i.key===el.dataset.k);if(it)el.outerHTML=one(it);}
+  if(code===$('o-code').value.trim())oneGot();
+}
+try{for(const [k,v] of JSON.parse(localStorage.getItem('etq-libelles')||'[]'))MAN.set(k,v);}catch(e){}
+loadDB();
+$('p-print').onclick=async()=>{const n=uniq(VISIBLE).filter(i=>PH[i.code]==='wait').length;
+  if(n&&$('p-photo').checked&&!confirm(n+' photo'+(n>1?'s':'')+' encore en recherche. Imprimer quand même ?'))return;
+  await Promise.all([...$('pages').querySelectorAll('.photo img')].map(i=>i.complete?0:new Promise(r=>{i.addEventListener('load',r);i.addEventListener('error',r);})));await document.fonts.ready;window.print();};
+document.addEventListener('click',e=>{document.querySelectorAll('details.msel[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});});
+
+/* ---------- Étiquette à l'unité ---------- */
+let onePhoto='';
+let autoName='',autoLoc='';
+$('o-photo').onchange=e=>{const f=e.target.files[0];if(!f){onePhoto='';oneprev();return;}const r=new FileReader();r.onload=()=>{onePhoto=r.result;oneprev();};r.readAsDataURL(f);};
+function oneItem(){
+  const code=$('o-code').value.trim(),name=$('o-name').value.trim(),t=$('o-tpl').value;
+  const it={key:'u'+Date.now()+Math.random(),loc:$('o-loc').value.trim().toUpperCase(),code:code||'000000',name:name||'LIBELLÉ DU PRODUIT',photo:onePhoto,bio:$('o-bio').checked};
+  if(['gc','pain','oeuf','frais','surg'].includes(t))it.tpl=t;else{it.tpl='fl';if(t==='fl-fruit')it.forceCat='fruit';if(t==='fl-legume')it.forceCat='legume';}
+  return it;
+}
+function oneprev(){const it=oneItem();$('o-prev').innerHTML=labelHTML(it,it.tpl,{photos:!!$('o-code').value.trim()});}
+function say(t){$('o-state').textContent=t;}
+let oneT=0;
+function oneAsk(){                                   // code tapé : libellé Manhattan s'il est connu, puis photo de la banque
+  clearTimeout(oneT);const c=$('o-code').value.trim();if(!c||!CODE_OK.test(c))return;
+  const m=MAN.get(c);
+  if(m){if(!$('o-name').value||$('o-name').value===autoName){$('o-name').value=autoName=m.name;}
+    if(!$('o-loc').value||$('o-loc').value===autoLoc)$('o-loc').value=autoLoc=m.loc;
+    const t=autoTpl(m);$('o-tpl').value=t==='fl'?'fl-auto':t;}
+  PH[c]=stOf(c);oneGot();
+}
+function oneGot(){
+  const c=$('o-code').value.trim();if(!c)return;const st=PH[c];oneprev();
+  if(st==='ok')say('Photo trouvée ✓');
+  else if(st==='wait')say('Recherche de la photo sur Auchan.fr… (1 à 2 min, elle s\'affichera toute seule)');
+  else if(st==='absent')$('o-state').innerHTML='Pas de photo sur Auchan.fr pour ce code. Vous pouvez en choisir une sur le PC.';
+  else{$('o-state').innerHTML='Cette photo n\'est pas encore dans la banque. <button class="btn sec" type="button" id="o-ask">Demander la photo</button>';
+    $('o-ask').onclick=()=>demander([{code:c,name:$('o-name').value.trim()}]);}
+}
+$('o-code').oninput=()=>{if($('o-name').value===autoName)$('o-name').value='';if($('o-loc').value===autoLoc)$('o-loc').value='';autoName=autoLoc='';say('');oneprev();clearTimeout(oneT);if($('o-code').value.trim().length>=4)oneT=setTimeout(oneAsk,900);};
+$('o-code').onchange=oneAsk;
+$('o-code').onkeydown=e=>{if(e.key==='Enter'){oneAsk();$('o-name').focus();}};
+$('o-name').onkeydown=e=>{if(e.key==='Enter')$('o-add').click();};
+['o-name','o-tpl','o-loc','o-bio'].forEach(id=>$(id).oninput=$(id).onchange=oneprev);
+$('o-add').onclick=()=>{if(!$('o-code').value.trim()){alertBox('Tapez le code article.');return;}
+  if(!$('o-name').value.trim()){alertBox('Tapez le libellé du produit.');return;}
+  S.one.push(oneItem());$('o-count').textContent=S.one.length+(S.one.length>1?' étiquettes':' étiquette');
+  $('o-code').value='';$('o-name').value='';$('o-loc').value='';$('o-photo').value='';onePhoto='';autoName=autoLoc='';$('o-bio').checked=false;say('Ajoutée à la planche ✓');oneprev();$('o-code').focus();};
+$('o-show').onclick=()=>{go('t-print');$('p-src').value='one';fillFilters();render();};
+$('o-clear').onclick=()=>{S.one=[];$('o-count').textContent='0 étiquette';};
+function alertBox(m){const d=document.createElement('div');d.className='alert';d.textContent=m;$('o-prev').before(d);setTimeout(()=>d.remove(),3000);}
+
+/* ---------- Navigation ---------- */
+function go(id){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='t-print'){fillFilters();render();}if(id==='t-one')$('o-code').focus();window.scrollTo(0,0);}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+oneprev();
+</script>
+</body>
+</html>

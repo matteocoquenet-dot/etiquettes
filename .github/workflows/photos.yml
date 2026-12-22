@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Chercher les photos
         env:
           CODES: ${{ github.event.issue.body }}
@@ -30,6 +32,7 @@ jobs:
           git add photos.json photos outil/rapport.txt
           git commit -m "Photos mises à jour" || exit 0
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+          git push -f origin HEAD:gh-pages
       - name: Répondre
         if: github.event_name == 'issues'
         env:

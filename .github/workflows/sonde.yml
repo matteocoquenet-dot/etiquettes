@@ -1,0 +1,17 @@
+name: sonde
+on:
+  push:
+    paths:
+      - 'outil/sonde-vercel.sh'
+permissions:
+  contents: write
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash outil/sonde-vercel.sh
+      - run: |
+          git config user.name "photos-bot"; git config user.email "actions@users.noreply.github.com"
+          git add outil/sonde-vercel.txt; git commit -m "Sonde relais" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

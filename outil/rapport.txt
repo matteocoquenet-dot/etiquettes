@@ -1,8 +1,2 @@
-22/12/2026 17:14 : 3 cherchées, 2 trouvées, base = 2 photos
+22/12/2026 17:17 : 0 cherchées, 0 trouvées, base = 2 photos
 
-== 59885 CRISTALINE EAU DE SOURCE 6x1.5L
-   OK https://cdn.auchan.fr/media/A0219910121000059885PRIMARY_0x0/B2CD/?width=500&height=500&fit=pad&format=jpg&quality=75
-== 100979 HEPAR PET 6x75CL
-   OK https://cdn.auchan.fr/media/S01000000040G5WPRIMARY_0x0/B2CD/?width=500&height=500&fit=pad&format=jpg&quality=75
-== 3000123 PRODUIT INEXISTANT TEST
-   pas trouvée

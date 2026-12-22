@@ -1,6 +1,0 @@
-etiquettes-nine ok | 302 https://cdn.auchan.fr/media/A0219910121000059885PRIMARY_0x0/B2CD/?width=500&height=500&fit=pad&format=jpg&quality=75
-100979 302 https://cdn.auchan.fr/media/S01000000040G5WPRIMARY_0x0/B2CD/?width=500&height=500&fit=pad&format=jpg&quality=75 2.191538s
-3000123 404  1.246654s
-210344 404  0.915039s
-access-control-allow-origin: *
-page github: 1

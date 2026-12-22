@@ -1,0 +1,21 @@
+name: test-api
+on:
+  push:
+    paths:
+      - 'api/**'
+      - 'outil/test-api.js'
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node outil/test-api.js
+      - run: |
+          git config user.name "photos-bot"; git config user.email "actions@users.noreply.github.com"
+          git add outil/test-api.txt; git commit -m "Test relais photos" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

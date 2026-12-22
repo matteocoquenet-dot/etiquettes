@@ -1,0 +1,33 @@
+name: photos
+on:
+  push:
+    paths: ['demandes/**', 'outil/photos.py']
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      codes: {description: 'Codes articles (séparés par des espaces)', required: false}
+  schedule:
+    - cron: '17 4 * * *'
+concurrency: photos
+permissions:
+  contents: write
+  issues: write
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Codes de la demande
+        env: {BODY: "${{ github.event.issue.body }}", IN: "${{ github.event.inputs.codes }}"}
+        run: echo "CODES=$(echo "$BODY $IN" | grep -oE '\b[0-9]{3,9}\b' | sort -u | tr '\n' ' ')" >> $GITHUB_ENV
+      - run: python3 outil/photos.py
+      - name: Enregistrer
+        run: |
+          git config user.name "photos-bot"; git config user.email "actions@users.noreply.github.com"
+          git add photos.json outil/rapport.txt; git commit -m "Photos mises à jour" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+      - name: Répondre
+        if: github.event_name == 'issues'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh issue close ${{ github.event.issue.number }} -c "C'est fait : rechargez la page de l'outil, les photos trouvées apparaissent." -R ${{ github.repository }}

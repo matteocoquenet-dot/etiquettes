@@ -1,9 +1,6 @@
-etiquettes-auch805 Protected by Vercel Authentication
-To ac | 302 https://vercel.com/sso-api?url=https%3A%2F%2Fetiquettes-auch805.vercel.app%2Fapi%2Fphoto%3Fcode%3D59885&nonce=4d4597d4ddb51538dca46fa7866f7df4fad7e68450cc2c43857547860f5d860e
-etiquettes-auch805s-projects The deployment could not be found on Ver | 404 
-etiquettes-git-main-auch805 Protected by Vercel Authentication
-To ac | 302 https://vercel.com/sso-api?url=https%3A%2F%2Fetiquettes-git-main-auch805.vercel.app%2Fapi%2Fphoto%3Fcode%3D59885&nonce=444a71d6424b86c82bfb9bd042b059ffa361cb6543b2bd3068d8248f4c990b2b
-etiquettes-git-main-auch805s-projects The deployment could not be found on Ver | 404 
-auch805-etiquettes The deployment could not be found on Ver | 404 
-etiquettes-psi The deployment could not be found on Ver | 404 
-etiquettes-five The deployment could not be found on Ver | 404 
+etiquettes-nine ok | 302 https://cdn.auchan.fr/media/A0219910121000059885PRIMARY_0x0/B2CD/?width=500&height=500&fit=pad&format=jpg&quality=75
+100979 302 https://cdn.auchan.fr/media/S01000000040G5WPRIMARY_0x0/B2CD/?width=500&height=500&fit=pad&format=jpg&quality=75 2.191538s
+3000123 404  1.246654s
+210344 404  0.915039s
+access-control-allow-origin: *
+page github: 1

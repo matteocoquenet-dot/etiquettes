@@ -44,7 +44,7 @@ def codes():
                 if len(r)>a and r[a].strip(): out[r[a].strip()]=re.sub(r'\s+',' ',H.unescape(r[d])).strip() if d is not None and len(r)>d else ''
         else:
             for c in re.findall(r'\b\d{3,9}\b',t): out.setdefault(c,'')
-    for c in os.environ.get('CODES','').split(): 
+    for c in re.findall(r'\b\d{3,9}\b',os.environ.get('CODES','')):
         if re.fullmatch(r'\d{3,9}',c): out.setdefault(c,'')
     return out
 todo=codes(); now=datetime.date.today().isoformat(); n=0;ok=0

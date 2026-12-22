@@ -473,8 +473,9 @@ $('p-reset').onclick=()=>{S.off.clear();render();};
 const uniq=l=>[...new Map(l.filter(i=>!i.photo&&CODE_OK.test(i.code)).map(i=>[i.code,i])).values()];
 let WAIT={};try{WAIT=JSON.parse(localStorage.getItem('etq-attente')||'{}')}catch(e){}
 function saveWait(){try{localStorage.setItem('etq-attente',JSON.stringify(WAIT))}catch(e){}}
+const RELAIS='';                  // adresse du relais photos (Vercel), vide = même site
 let API=false;const LIVE={};       // relais en direct : code -> ok | absent | wait
-function srcOf(c){return DB[c]&&DB[c].url?DB[c].url:'api/photo?code='+encodeURIComponent(c)+'&nom='+encodeURIComponent((MAN.get(c)||{}).name||'');}
+function srcOf(c){return DB[c]&&DB[c].url?DB[c].url:RELAIS+'api/photo?code='+encodeURIComponent(c)+'&nom='+encodeURIComponent((MAN.get(c)||{}).name||'');}
 function stOf(c){if(API&&!(DB[c]&&DB[c].url))return LIVE[c]||'wait';const d=DB[c];if(d&&d.url)return 'ok';if(WAIT[c]&&Date.now()-WAIT[c]<15*60e3)return 'wait';if(d&&d.absent)return 'absent';return '';}
 let dbOK=false;
 async function loadDB(){
@@ -522,7 +523,7 @@ function onPhoto(code){
   if(code===$('o-code').value.trim())oneGot();
 }
 try{for(const [k,v] of JSON.parse(localStorage.getItem('etq-libelles')||'[]'))MAN.set(k,v);}catch(e){}
-fetch('api/photo?ping=1',{cache:'no-store'}).then(r=>r.ok&&r.text()).then(t=>{API=t==='ok';}).catch(()=>{}).finally(()=>{loadDB().then(()=>{if(VISIBLE.length)askPhotos();});});
+fetch(RELAIS+'api/photo?ping=1',{cache:'no-store'}).then(r=>r.ok&&r.text()).then(t=>{API=t==='ok';}).catch(()=>{}).finally(()=>{loadDB().then(()=>{if(VISIBLE.length)askPhotos();});});
 $('p-print').onclick=async()=>{const n=uniq(VISIBLE).filter(i=>PH[i.code]==='wait').length;
   if(n&&$('p-photo').checked&&!confirm(n+' photo'+(n>1?'s':'')+' encore en recherche. Imprimer quand même ?'))return;
   await Promise.all([...$('pages').querySelectorAll('.photo img')].map(i=>i.complete?0:new Promise(r=>{i.addEventListener('load',r);i.addEventListener('error',r);})));await document.fonts.ready;window.print();};

@@ -29,6 +29,7 @@ async function search(q, code, max) {
   return { n: links.length };
 }
 module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
   const u = new URL(req.url, 'http://x');
   if (u.searchParams.has('ping')) { res.setHeader('Cache-Control', 'no-store'); return res.status(200).send('ok'); }
   const code = (u.searchParams.get('code') || '').trim(), nom = (u.searchParams.get('nom') || '').trim().slice(0, 80);

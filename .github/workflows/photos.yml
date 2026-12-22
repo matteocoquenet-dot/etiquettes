@@ -27,7 +27,7 @@ jobs:
         run: |
           git config user.name "photos-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add photos.json outil/rapport.txt
+          git add photos.json photos outil/rapport.txt
           git commit -m "Photos mises à jour" || exit 0
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
       - name: Répondre

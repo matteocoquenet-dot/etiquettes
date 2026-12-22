@@ -23,6 +23,7 @@ def check(h,code):
     m=re.search(r'<h1[^>]*>(.*?)</h1>',h,re.S|re.I); nom=re.sub(r'\s+',' ',H.unescape(re.sub('<[^>]+>',' ',m.group(1)))).strip() if m else ''
     c=[H.unescape(x) for x in re.findall(r'(https://cdn\.auchan\.fr/media/[^"\'\s<>]+)',h)]
     img=next((x for x in c if re.search(r'^https://cdn\.auchan\.fr/media/[^/]*PRIMARY',x,re.I)),None)
+    if nom.lower().startswith('votre recherche'): nom=''
     return img,nom[:120]
 def search(q,code,mx):
     h=page(SITE+'/recherche?text='+urllib.parse.quote(q)); img,nom=check(h,code)
@@ -33,6 +34,7 @@ def search(q,code,mx):
         img,nom=check(page(SITE+l),code)
         if img: return img,nom,len(links)
     return None,'',len(links)
+FORCE=set()
 def codes():
     out={}
     for f in sorted(glob.glob('demandes/*')):
@@ -44,18 +46,29 @@ def codes():
                 if len(r)>a and r[a].strip(): out[r[a].strip()]=re.sub(r'\s+',' ',H.unescape(r[d])).strip() if d is not None and len(r)>d else ''
         else:
             for c in re.findall(r'\b\d{3,9}\b',t): out.setdefault(c,'')
-    for c in re.findall(r'\b\d{3,9}\b',os.environ.get('CODES','')):
-        if re.fullmatch(r'\d{3,9}',c): out.setdefault(c,'')
+    for l in os.environ.get('CODES','').splitlines():          # demande : « code ; libellé » ou codes en vrac
+        m=re.match(r'\s*(\d{3,9})\s*;\s*(.+)$',l)
+        if m: out[m.group(1)]=m.group(2).strip(); FORCE.add(m.group(1)); continue
+        for c in re.findall(r'\b\d{3,9}\b',l): out.setdefault(c,''); FORCE.add(c)
     return out
 todo=codes(); now=datetime.date.today().isoformat(); n=0;ok=0
 for code,lib in todo.items():
     e=db.get(code)
+    if code in FORCE and e and e.get('absent'): e=None
     if e and (e.get('url') or (e.get('absent') and (datetime.date.today()-datetime.date.fromisoformat(e['absent'])).days<7)): continue
     n+=1; log.append(f'== {code} {lib}')
     img,nom,nl=search(code,code,3)
     if not img and nl==0 and lib: img,nom,nl=search(lib,code,4)
     if img:
-        img=re.sub(r'width=\d+','width=600',re.sub(r'height=\d+','height=600',img)); db[code]={'url':img,'nom':nom}; ok+=1; log.append('   OK '+img)
+        img=re.sub(r'width=\d+','width=500',re.sub(r'height=\d+','height=500',img)).replace('format=rw','format=jpg')
+        try:
+            r=urllib.request.Request(img,headers={'User-Agent':UA})
+            with urllib.request.urlopen(r,timeout=30) as x: data=x.read()
+        except Exception as ex: data=b''; log.append(f'   image illisible : {ex}')
+        if len(data)>3000:
+            os.makedirs('photos',exist_ok=True); open(f'photos/{code}.jpg','wb').write(data)
+            db[code]={'url':f'photos/{code}.jpg','nom':nom,'date':now}; ok+=1; log.append('   OK '+img)
+        else: log.append('   image trop petite')
     elif nl!=-1: db[code]={'absent':now}; log.append('   pas trouvée')
     if n%25==0: json.dump(db,open(DB,'w'),ensure_ascii=False,indent=0,sort_keys=True)
 json.dump(db,open(DB,'w'),ensure_ascii=False,indent=0,sort_keys=True)

@@ -1,0 +1,6 @@
+code=59885 -> 302 https://cdn.auchan.fr/media/A0219910121000059885PRIMARY_0x0/B2CD/?width=500&height=500&fit=pad&format=jpg&quality=75 (744 ms)
+code=100979 -> 302 https://cdn.auchan.fr/media/S01000000040G5WPRIMARY_0x0/B2CD/?width=500&height=500&fit=pad&format=jpg&quality=75 (538 ms)
+code=3000123 -> 404 pas de photo (1161 ms)
+code=210344 -> 404 pas de photo (511 ms)
+code=59885&nom=x -> 302 https://cdn.auchan.fr/media/A0219910121000059885PRIMARY_0x0/B2CD/?width=500&height=500&fit=pad&format=jpg&quality=75 (1075 ms)
+ping=1 -> 200 ok (0 ms)

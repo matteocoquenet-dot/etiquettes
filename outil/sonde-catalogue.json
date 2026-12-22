@@ -1,33 +1,83 @@
 {
- "robots": "#ROBOTS SPECIFIQUES\r\n\r\nUser-agent: AdsBot-Google\r\nUser-agent: AdsBot-Google-Mobile\r\nUser-agent: AdsBot-Google-Mobile-Apps\r\nUser-agent: Mediapartners-Google\r\nUser-agent: Googlebot-Image\r\nUser-agent: Storebot-Google\r\n\r\nDisallow:\r\n\r\nUser-agent: Sentibot\r\n\r\nDisallow: /\r\n\r\n#RESTE DES ROBOTS D'INDEXATION\r\n\r\nUser-agent: *\r\n\r\n#TRIS\r\n\r\nDisallow: /*sort=*\r\n\r\n#PARAMETRES DIVERS\r\n\r\nDisallow: /*ref=*\r\nDisallow: /*jsessionid=*\r\nDisallow: /*keywords=*\r\nDisallow: /*qt_id=*\r\nDisallow: /*storeReference=*\r\n\r\n#RECHERCHE\r\nDisallow: /recherche*\r\n\r\n#REPERTOIRES DIVERS\r\n\r\nDisallow: /checkout/\r\nDisallow: /client/\r\nDisallow: /secured/\r\nDisallow: /_ui/*/desktop/\r\nDisallow: /fragment/\r\nDisallow: /assets/\r\nDisallow: /fragments/reviews/usefulness-evaluation/\r\nDisallow: /drive/nos-drives/\r\nDisallow: /magasins/votremagasin.storelocator.searchstore.searchmapstore.mapchoice/\r\nDisallow: /achat1/\r\nDisallow: /achat2/\r\nDisallow: /achat3/\r\nDisallow: /achat4/\r\nDisallow: /achat5/\r\nDisallow: /achat6/\r\nDisallow: /achat7/\r\nDisallow: /achat8/\r\nDisallow: /achat9/\r\nDisallow: /creation-compte/\r\nDisallow: /mot-de-passe/\r\nDisallow: /my-account/\r\nDisallow: /simulation/\r\nDisallow: /le-top-des-ventes/\r\nDisallow: /mot-de-passe/\r\nDisallow: /marques/auchan/auchan-courses-du-quotidien/\r\nDisallow: /marques/auchan/auchan-maison-et-loisirs/\r\n\r\n#EXTENSIONS FICHIERS\r\n\r\nDisallow: /*.pdf\r\nDisallow: /*.htm\r\n\r\n#LANDINGS\r\n\r\nDisallow: /landing-edito-*/ep-landing-edito-*\r\n\r\n#PAGES DIVERSES\r\n\r\nDisallow: /test-appelt2smb/e-test-appelt2smb\r\nDisallow: /test-appelt2smb/ep-test-appelt2smb\r\nDisallow: /*/pr-91500342\r\nDisallow: /magasins/*/s*M02\r\nDisallow: /selection-*/ca-*\r\nDisallow: /boutique/*\r\nAllow: /boutique/promos$\r\nDisallow: /cart*consentId*\r\nDisallow: /search-infinite*\r\nDisallow: /auth/silent-check-sso\r\nDisallow: /coupon/config\r\nDisallow: /quotation/config\r\nDisallow: /cart/config\r\nDisallow: /simulation?*\r\nDisallow: /journey*\r\nDisallow: /*/id1/*\r\nDisallow: /wishlist/ajax/*\r\nDisallow: /cart-renderer/cart/loyalty-caution/config\r\nDisallow: /showcase?*\r\nDisallow: /coupon/markups/*\r\nDisallow: /categories/*\r\nDisallow: /programme-fidelite-casino/ep-programme-fidelite-casino\r\nDisallow: /Accueil\r\nDisallow: /reviews?bvaction*\r\nDisallow: /reviews?productId*\r\nDisallow: /offering-contexts*\r\nDisallow: /customer/ajax/userinfo-tracking\r\nDisallow: /search/redirect\r\n\r\n#LIMITATION CRAWL SPAMMY\r\n\r\nDisallow: /*【*\r\nDisallow: /*✅*\r\nDisallow: /*㊙️*\r\nDisallow: /*trace88*\r\nDisallow: /*ế*\r\nDisallow: /*đ*\r\nDisallow: /*的*\r\nDisallow: /*是*\r\nDisallow: /*有*\r\nDisallow: /*我*\r\nDisallow: /*他*\r\n\r\n#SITEMAP\r\n\r\nSitemap: https://www.auchan.fr/sitemap.xml",
  "maps": {
-  "https://www.auchan.fr/sitemap.xml": [
+  "https://www.auchan.fr/sitemaps/sitemap-products1.xml": [
    200,
-   4,
-   [
-    "https://www.auchan.fr/sitemaps/sitemap-stores.xml",
-    "https://www.auchan.fr/sitemaps/sitemap-contents.xml",
-    "https://www.auchan.fr/sitemaps/sitemap-products.xml",
-    "https://www.auchan.fr/sitemaps/sitemap-categories.xml"
-   ]
+   50000
   ],
-  "https://www.auchan.fr/sitemaps/sitemap-products.xml": [
+  "https://www.auchan.fr/sitemaps/sitemap-products2.xml": [
    200,
-   7,
-   [
-    "https://www.auchan.fr/sitemaps/sitemap-products1.xml",
-    "https://www.auchan.fr/sitemaps/sitemap-products2.xml",
-    "https://www.auchan.fr/sitemaps/sitemap-products3.xml",
-    "https://www.auchan.fr/sitemaps/sitemap-products4.xml",
-    "https://www.auchan.fr/sitemaps/sitemap-products5.xml"
-   ]
+   50000
+  ],
+  "https://www.auchan.fr/sitemaps/sitemap-products3.xml": [
+   200,
+   50000
+  ],
+  "https://www.auchan.fr/sitemaps/sitemap-products4.xml": [
+   200,
+   50000
+  ],
+  "https://www.auchan.fr/sitemaps/sitemap-products5.xml": [
+   200,
+   50000
+  ],
+  "https://www.auchan.fr/sitemaps/sitemap-products6.xml": [
+   200,
+   50000
+  ],
+  "https://www.auchan.fr/sitemaps/sitemap-products7.xml": [
+   200,
+   36239
   ]
  },
- "fiche_ref": " var Pipe=(function(d,n){function e(){}var u={},c={},r=[],l=[],o=[],s={onStart:e,onBeforeInit:e,onAfterInit:e,onDone:e},p=\"complete\"===d.readyState||\"interactive\"===d.re",
- "canon": [],
- "hotlink": [
-  200,
-  24323,
-  "image/jpeg"
+ "total": 336239,
+ "racines": [
+  [
+   "?",
+   336239
+  ]
+ ],
+ "exemples": [
+  "https://www.auchan.fr/barre-deco-de-table/pr-C1707810",
+  "https://www.auchan.fr/boite-de-compost-5-litres-bois-et-acier-inoxydable/pr-C1342893",
+  "https://www.auchan.fr/deguisement-stella-pat-patrouille-paw-patrol-fille-4-6-ans-104-a-116-cm/pr-acec2532-c63d-40a0-99d0-dde3a8cebee7",
+  "https://www.auchan.fr/les-animaux-fantastiques-dvd/pr-C977631",
+  "https://www.auchan.fr/winning-moves-jeu-monopoly-naruto-shippuden/pr-C1437619",
+  "https://www.auchan.fr/etiquettes-adhesives-pour-imprimante-labelwriter-grand-format-rectangulaires-blanches-54-x-101-mm-impression-thermique-directe-adhesif-permanent-12-rouleaux-de-220/pr-973cb425-6291-4dbb-b452-252e37ff8eeb",
+  "https://www.auchan.fr/evolution-francaise-1969-1985/pr-3cce3cc0-5882-437b-8f9f-f1fab5ab1812",
+  "https://www.auchan.fr/etre-maire-malgre-tout-babkine-emilie/pr-cefe5a80-af27-4713-9e78-ca69e1cec122",
+  "https://www.auchan.fr/etre-un-chat-petits-secrets-grands-pouvoirs-broche/pr-2255d595-c6bc-4d64-8387-304a5902581d",
+  "https://www.auchan.fr/mais-pourquoi-elle-est-pas-partie-avant-controle-coercitif-une-mise-au-point-vitale-broche/pr-8969ea33-d4c8-4ac8-b47f-22244c4161a8"
+ ],
+ "fiches": [
+  [
+   "https://www.auchan.fr/barre-deco-de-table/pr-C1707810",
+   200,
+   "pas de Réf",
+   []
+  ],
+  [
+   "https://www.auchan.fr/boite-de-compost-5-litres-bois-et-acier-inoxydable/pr-C1342893",
+   200,
+   "pas de Réf",
+   []
+  ],
+  [
+   "https://www.auchan.fr/deguisement-stella-pat-patrouille-paw-patrol-fille-4-6-ans-104-a-116-cm/pr-acec2532-c63d-40a0-99d0-dde3a8cebee7",
+   200,
+   "pas de Réf",
+   []
+  ],
+  [
+   "https://www.auchan.fr/winning-moves-quiz-seigneur-des-anneaux/pr-C1477314",
+   200,
+   "pas de Réf",
+   []
+  ],
+  [
+   "https://www.auchan.fr/1001jouets-porte-manteau-ady-vert-coffre-et-siege/pr-8cdee476-398f-461b-ba9b-c91733872a00",
+   200,
+   "pas de Réf",
+   []
+  ]
  ]
 }

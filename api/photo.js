@@ -24,6 +24,7 @@ function check(h, code) {
 /* ---- nom du produit (seulement avec &json=2) ---- */
 const ent = s => dec(s.replace(/<[^>]+>/g, ' ')).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
   .replace(/&eacute;/g, 'é').replace(/&egrave;/g, 'è').replace(/&agrave;/g, 'à').replace(/\s+/g, ' ').trim();
+const BIO = s => /(^|[^\p{L}\d])(bio|biologiques?)(?![\p{L}\d])/iu.test(s || '');
 // renvoie un nom propre, ou null si ce n'est pas un nom de produit (page de recherche, titre du site, code seul…)
 function propre(s) {
   if (!s) return null;
@@ -32,6 +33,7 @@ function propre(s) {
   return t.replace(/[A-ZÀ-ÖØ-Þ]{3,}/g, w => w[0] + w.slice(1).toLowerCase()).replace(/(\d)l\b/g, '$1L');
 }
 const attr = (tag, a) => { const m = new RegExp('\\s' + a + '\\s*=\\s*("([^"]*)"|\'([^\']*)\')', 'i').exec(tag); return m ? m[2] || m[3] : null; };
+const titreEntier = h => { const m = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(h || ''); return propre(m && m[1]); };
 function titre(h) { const m = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(h || ''); return court(propre(m && m[1])); }
 // « Réf / EAN : 100979 / 844… » : la référence de la fiche doit être exactement le CUG
 function refOk(h, code) { return !!h && new RegExp('R[ée]f[^0-9]{0,60}\\b0*' + code + '\\b', 'i').test(ent(h.replace(/<script[\s\S]*?<\/script>/gi, ' '))); }
@@ -52,7 +54,7 @@ function produits(h) {
     const formats = [...a.matchAll(/class="product-attribute"[^>]*?(?:aria-label="([^"]*)")?[^>]*>([\s\S]*?)<\/span>/gi)].map(x => [ent(x[1] || ''), ent(x[2])]);
     const f = (formats.find(x => /contenance/i.test(x[0])) || formats[0] || [])[1];
     const texte = propre(g(/itemprop="name[^"]*"[^>]*>([\s\S]*?)<\/p>/i)) || propre(g(/<img\b[^>]*\salt="([^"]{8,})"/i));
-    return { lien, photo, nom: court(texte, f && texte && !texte.toLowerCase().includes(f.toLowerCase()) ? f.replace(/(\d)l\b/g, '$1L') : '') };
+    return { lien, photo, bio: BIO(texte), nom: court(texte, f && texte && !texte.toLowerCase().includes(f.toLowerCase()) ? f.replace(/(\d)l\b/g, '$1L') : '') };
   }).filter(p => p.lien || p.photo);
 }
 // le produit dont la référence est bien le CUG
@@ -60,11 +62,11 @@ async function produit(q, code) {
   const h = await page(SITE + '/recherche?text=' + encodeURIComponent(q));
   if (!h) return { err: 1 };
   const l = produits(h).slice(0, 4);
-  if (!l.length) return refOk(h, code) ? { nom: titre(h), photo: check(h, code) } : {};
+  if (!l.length) return refOk(h, code) ? { nom: titre(h), photo: check(h, code), bio: BIO(titreEntier(h)) } : {};
   const f = await Promise.all(l.map(p => p.lien ? page(SITE + p.lien) : null));
   let i = f.findIndex(x => refOk(x, code));
   if (i < 0) i = l.findIndex(p => new RegExp('\\D?0{2,}' + code + 'PRIMARY').test(p.photo)); // le CUG est souvent écrit dans le nom de la photo
-  return i < 0 ? {} : { nom: l[i].nom || titre(f[i]), photo: l[i].photo || null };
+  return i < 0 ? {} : { nom: l[i].nom || titre(f[i]), photo: l[i].photo || null, bio: l[i].bio || BIO(titreEntier(f[i])) };
 }
 async function search(q, code, max) {
   const h = await page(SITE + '/recherche?text=' + encodeURIComponent(q));
@@ -85,7 +87,7 @@ module.exports = async (req, res) => {
     let p = await produit(code, code);
     if (!p.err && !p.nom && !p.photo && nom) p = await produit(nom, code);
     res.setHeader('Cache-Control', p.nom && p.photo ? 'public, max-age=86400, s-maxage=2592000' : 'no-store');
-    return res.status(p.err ? 502 : 200).json({ nom: p.nom || null, photo: p.photo ? taille(p.photo) : null });
+    return res.status(p.err ? 502 : 200).json({ nom: p.nom || null, photo: p.photo ? taille(p.photo) : null, bio: !!p.bio });
   }
   let r = await search(code, code, 3);
   if (!r.img && !r.err && r.n === 0 && nom) r = await search(nom, code, 4);

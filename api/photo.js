@@ -20,7 +20,7 @@ function titre(h) {
   if (!m) return null;
   const t = dec(m[1]).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/\s+/g, ' ').replace(/\s*[-–|]\s*Auchan(\.fr)?\s*$/i, '').replace(/\s+(pas cher|à prix auchan)\s*$/i, '').trim();
-  return t && !/^(auchan$|recherche|résultat)/i.test(t) ? t.replace(/[A-ZÀ-ÖØ-Þ]{3,}/g, w => w[0] + w.slice(1).toLowerCase()).replace(/(\d)l\b/g, '$1L') : null;
+  return t && !/^auchan$|^r[ée]sultat|recherche/i.test(t) ? t.replace(/[A-ZÀ-ÖØ-Þ]{3,}/g, w => w[0] + w.slice(1).toLowerCase()).replace(/(\d)l\b/g, '$1L') : null;
 }
 function check(h, code, vu) {
   if (!h) return null;
@@ -32,11 +32,12 @@ function check(h, code, vu) {
 }
 async function search(q, code, max, vu) {
   const h = await page(SITE + '/recherche?text=' + encodeURIComponent(q));
-  let img = check(h, code, vu); if (img) return { img };
+  let img = check(h, code, vu); if (img && (vu.nom || !vu.veut)) return { img };
   if (!h) return { err: 1 };
   const links = [...new Set([...h.matchAll(/href="(\/[^"#?]+\/pr-C\d+)/g)].map(m => m[1]))].slice(0, max);
-  for (const l of links) { img = check(await page(SITE + l), code, vu); if (img) return { img }; }
-  return { n: links.length };
+  // la page de recherche donne parfois la photo mais pas le nom : on le lit alors sur la fiche dont la Réf correspond
+  for (const l of links) { const i = check(await page(SITE + l), code, vu); img = img || i; if (img && (vu.nom || !vu.veut)) return { img }; }
+  return img ? { img } : { n: links.length };
 }
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -44,7 +45,7 @@ module.exports = async (req, res) => {
   if (u.searchParams.has('ping')) { res.setHeader('Cache-Control', 'no-store'); return res.status(200).send('ok'); }
   const code = (u.searchParams.get('code') || '').trim(), nom = (u.searchParams.get('nom') || '').trim().slice(0, 80);
   if (!/^\d{3,9}$/.test(code)) return res.status(400).send('code invalide');
-  const vu = {}, json = u.searchParams.has('json');
+  const json = u.searchParams.has('json'), vu = { veut: json };
   let r = await search(code, code, 3, vu);
   if (!r.img && !r.err && r.n === 0 && nom) r = await search(nom, code, 4, vu);
   if (r.img) {

@@ -464,20 +464,31 @@ let API=null;const LIVE={},QL=[];let running=0;const AU={},QA=[];let encours=0; 
 const fixe=c=>DB[c]&&DB[c].url||AU[c]&&AU[c].photo;
 function srcOf(c){return fixe(c)||RELAIS+'api/photo?code='+encodeURIComponent(c)+'&nom='+encodeURIComponent((MAN.get(c)||{}).name||'');}
 function stOf(c){return fixe(c)?'ok':LIVE[c]||(API===false?'':'wait');}
-function live(c,name){if(!API||LIVE[c]||fixe(c)||!CODE_OK.test(c))return;LIVE[c]='wait';if(name&&!MAN.has(c))MAN.set(c,{loc:'',name});QL.push(c);pump();}
-function pump(){while(running<6&&QL.length){const c=QL.shift();running++;const im=new Image();
+function live(c,name){if(!API||LIVE[c]||fixe(c)||!CODE_OK.test(c))return;if(!/^\d{3,9}$/.test(c)){LIVE[c]='absent';return}LIVE[c]='wait';if(name&&!MAN.has(c))MAN.set(c,{loc:'',name});QL.push(c);pump();}
+/* ce qui a déjà été trouvé reste sur ce PC : on ne redemande pas deux fois la même fiche à Auchan.fr */
+const MEM='etq-photos',VUS={};try{const v=JSON.parse(localStorage.getItem(MEM)||'{}');for(const c in v)if(Date.now()-v[c][3]<60*864e5){VUS[c]=v[c];AU[c]={etat:'vu',nom:v[c][0],photo:v[c][1],bio:!!v[c][2]}}}catch(e){}
+let gm=0;function retenir(c,a){VUS[c]=[a.nom,a.photo,a.bio?1:0,Date.now()];clearTimeout(gm);gm=setTimeout(()=>{try{localStorage.setItem(MEM,JSON.stringify(Object.fromEntries(Object.entries(VUS).slice(-4000))))}catch(e){}},400)}
+/* Auchan.fr refuse quand on demande trop vite : on s'arrête, puis on essaie UN produit de temps en temps, et on reprend tout quand ça répond */
+let PAUSE=false,essais=0,minut=0;const RESTE=new Set();
+function demander(c){return fetch(RELAIS+'api/photo?code='+encodeURIComponent(c)+'&json=2').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{const o={nom:/recherche/i.test(j.nom||'')?'':(j.nom||'').trim(),bio:!!j.bio,photo:''};if(!j.photo)return o;return new Promise(ok=>{const im=new Image();im.onload=()=>{o.photo=j.photo;ok(o)};im.onerror=()=>ok(o);im.src=j.photo})}).then(o=>{if(o.photo&&o.nom)retenir(c,o);return o})}
+function enPause(c){RESTE.add(c);LIVE[c]='panne';for(const x of [...QL.splice(0),...QA.splice(0)]){RESTE.add(x);LIVE[x]='panne';if(AU[x])AU[x].etat='vu';PH[x]=stOf(x);if(AU[x])nommer(x)}
+  if(!PAUSE){PAUSE=true;clearTimeout(minut);minut=setTimeout(retenter,Math.min(300,60*2**Math.min(essais++,3))*1000)}}
+function retenter(){clearTimeout(minut);const c=[...RESTE][0];if(!c){PAUSE=false;return Promise.resolve()}
+  return demander(c).then(()=>{PAUSE=false;essais=0;const l=[...RESTE];RESTE.clear();for(const x of l){delete LIVE[x];if(AU[x]&&!AU[x].photo)delete AU[x]}
+    for(const x of l)if(S.one.some(i=>i.code===x))chercher(x);if(S.src==='csv')askPhotos();new Set(l).forEach(x=>{PH[x]=stOf(x);if(AU[x])nommer(x);onPhoto(x)});phBar()},()=>{PAUSE=false;enPause(c);phBar()})}
+function pump(){while(running<2&&QL.length&&!PAUSE){const c=QL.shift();running++;
   const done=s=>{LIVE[c]=s;running--;PH[c]=stOf(c);onPhoto(c);phBar();pump();};
-  im.onload=()=>done('ok');im.onerror=()=>done('absent');im.src=srcOf(c);}}
+  demander(c).then(o=>{if(o.photo)AU[c]={etat:'vu',...o};done(o.photo?'ok':'absent')},()=>{enPause(c);done('panne')})}if(PAUSE&&QL.length){enPause(QL[0]);phBar()}}
 /* à l'unité : libellé et photo arrivent ensemble, de la fiche Auchan.fr dont la référence est bien le CUG */
 const EXN={};
 function chercher(c){if(AU[c])return;const a=AU[c]={etat:'wait',nom:''};
   if(EXN[c]){a.etat='vu';a.nom=EXN[c];return nommer(c)}
-  if(!/^\d{3,9}$/.test(c)){a.etat='vu';if(!fixe(c)&&!LIVE[c]){LIVE[c]='absent';a.non=1}return}
-  if(!fixe(c)&&!LIVE[c]){LIVE[c]='wait';a.mien=1}QA.push(c);suite()}
-function suite(){while(encours<4&&QA.length){const c=QA.shift(),a=AU[c];encours++;
-  const fin=()=>{if(a.etat==='vu')return;a.etat='vu';encours--;if(a.photo){LIVE[c]='ok'}else if(a.mien&&LIVE[c]==='wait'){LIVE[c]='absent';a.non=1}PH[c]=stOf(c);nommer(c);onPhoto(c);phBar();suite()};
+  if(!/^\d{3,9}$/.test(c)){a.etat='vu';if(!fixe(c)&&!LIVE[c])LIVE[c]='absent';return}
+  if(!fixe(c)&&(!LIVE[c]||LIVE[c]==='absent'))LIVE[c]='wait';QA.push(c);suite()}
+function suite(){while(encours<2&&QA.length&&!PAUSE){const c=QA.shift(),a=AU[c];encours++;
+  const fin=()=>{if(a.etat==='vu')return;a.etat='vu';encours--;if(a.photo)LIVE[c]='ok';else if(LIVE[c]==='wait')LIVE[c]='absent';PH[c]=stOf(c);nommer(c);onPhoto(c);phBar();suite()};
   const m=setTimeout(fin,45000);
-  fetch(RELAIS+'api/photo?code='+encodeURIComponent(c)+'&nom='+encodeURIComponent((MAN.get(c)||{}).name||'')+'&json=2').then(r=>r.json()).then(j=>{if(a.etat==='vu')return;a.nom=/recherche/i.test(j.nom||'')?'':(j.nom||'').trim();a.bio=!!j.bio;if(!j.photo)return;return new Promise(ok=>{const im=new Image();im.onload=()=>{a.photo=j.photo;ok()};im.onerror=ok;im.src=j.photo})}).catch(()=>{}).then(()=>{clearTimeout(m);fin()})}}
+  demander(c).then(o=>{if(a.etat!=='vu')Object.assign(a,o)},()=>{if(a.etat!=='vu')enPause(c)}).then(()=>{clearTimeout(m);fin()})}if(PAUSE&&QA.length)enPause(QA[0])}
 const cherche=c=>AU[c]&&AU[c].etat==='wait';
 /* le libellé trouvé remplit les étiquettes qui n'en ont pas ; ce qui est tapé à la main n'est jamais remplacé */
 function nommer(c){const n=AU[c].nom;let ch=false;S.one.forEach(i=>{if(i.code!==c)return;const d=[...document.querySelectorAll('.li')].find(d=>d.dataset.k===i.key);
@@ -487,12 +498,12 @@ function nommer(c){const n=AU[c].nom;let ch=false;S.one.forEach(i=>{if(i.code!==
   if(ch){garder();if(S.src==='one')maj()}}
 function attente(z,i){const v=!i.name.trim(),w=v&&cherche(i.code);z.classList.toggle('vide',v&&!w);z.classList.toggle('att',w);z.placeholder=w?'Je cherche le nom…':'Nom à écrire'}
 function askPhotos(){if(S.src==='one'){for(const i of VISIBLE){chercher(i.code);PH[i.code]=stOf(i.code)}return phBar()}
-  for(const i of VISIBLE){if(AU[i.code]&&AU[i.code].non){delete LIVE[i.code];AU[i.code].non=0}live(i.code,i.name);PH[i.code]=stOf(i.code);}phBar();}
+  for(const i of VISIBLE){live(i.code,i.name);PH[i.code]=stOf(i.code);}phBar();}
 function onPhoto(code){document.querySelectorAll('main .lab').forEach(el=>{if(el.dataset.c!==code||el.closest('dialog'))return;const it=VISIBLE.find(i=>i.key===el.dataset.k);if(it)el.outerHTML=one(it)});
   document.querySelectorAll('.li').forEach(d=>{const it=S.one.find(i=>i.key===d.dataset.k);if(it&&it.code===code)d.querySelector('.ep').textContent=etatPhoto(it)})}
-function phBar(){const l=uniq(VISIBLE),c=s=>l.filter(i=>PH[i.code]===s),ok=c('ok').length,w=c('wait').length,ko=c('absent');
-  document.querySelectorAll('[data-ph]').forEach(b=>{b.hidden=!l.length||S.src==='one'||!$('p-photo').checked;if(b.hidden)return;const ouvert=b.querySelector('details')&&b.querySelector('details').open;b.classList.toggle('fini',!w&&API!==false);
-   b.innerHTML=API===false&&ok<l.length?`<div><span>Les photos ne répondent pas pour le moment.</span><button type="button" onclick="reveil()">Réessayer</button></div>`:`<div><span>${w?'Je cherche les photos sur Auchan.fr':'Photos trouvées sur Auchan.fr'}</span><span>${w?l.length-w:ok} sur ${l.length}</span></div><u><i style="width:${100*(l.length-w)/l.length}%"></i></u>`+(!w&&ko.length?`<details ${ouvert?'open':''}><summary>${pl(ko.length,'produit')} sans photo</summary><ul>${ko.map(i=>`<li>${esc(i.loc)} ${esc(i.code)} ${esc(i.name)}</li>`).join('')}</ul></details>`:'')});}
+function phBar(){const l=uniq(VISIBLE),c=s=>l.filter(i=>PH[i.code]===s),ok=c('ok').length,w=c('wait').length,ko=c('absent'),pn=c('panne').length;
+  document.querySelectorAll('[data-ph]').forEach(b=>{b.hidden=!l.length||S.src==='one'||!$('p-photo').checked;if(b.hidden)return;const ouvert=b.querySelector('details')&&b.querySelector('details').open;b.classList.toggle('fini',!w&&!pn&&API!==false);
+   b.innerHTML=pn&&!w?`<div><span>Auchan.fr fait une pause. L’outil reprend tout seul, laissez la page ouverte.</span><span>${ok} sur ${l.length}</span></div><u><i style="width:${100*ok/l.length}%"></i></u><button type="button" style="margin-top:9px" onclick="this.disabled=true;retenter()">Réessayer maintenant</button>`:API===false&&ok<l.length?`<div><span>Les photos ne répondent pas pour le moment.</span><button type="button" onclick="reveil()">Réessayer</button></div>`:`<div><span>${w?'Je cherche les photos sur Auchan.fr':'Photos trouvées sur Auchan.fr'}</span><span>${w?l.length-w:ok} sur ${l.length}</span></div><u><i style="width:${100*(l.length-w)/l.length}%"></i></u>`+(!w&&ko.length?`<details ${ouvert?'open':''}><summary>${pl(ko.length,'produit')} sans photo</summary><ul>${ko.map(i=>`<li>${esc(i.loc)} ${esc(i.code)} ${esc(i.name)}</li>`).join('')}</ul></details>`:'')});}
 function reveil(){API=null;phBar();return fetch(RELAIS+'api/photo?ping=1',{cache:'no-store'}).then(r=>r.ok&&r.text()).then(t=>{API=t==='ok'}).catch(()=>{API=false}).then(()=>{if(S.src==='csv')for(const i of VISIBLE)live(i.code,i.name);[...new Set(VISIBLE.map(i=>i.code))].forEach(c=>{PH[c]=stOf(c);onPhoto(c)});phBar()})}
 
 /* ---------- À l'unité : la liste ---------- */
@@ -502,7 +513,7 @@ const estBio=i=>typeof i.bioM==='boolean'?i.bioM:classify(i.name||'').bio||!!i.b
 const modele=(n,d=dernier)=>{if(!n.trim())return d;const t=autoTpl({loc:'',name:n});return t!=='gc'?t:classify(n).known?'fl-auto':d};
 const etiq=i=>{const o={key:i.key,loc:i.loc||'',code:i.code,name:i.name||(cherche(i.code)?'…':'Nom à écrire'),photo:i.photo||'',cls:Object.assign(classify(i.name||''),{bio:estBio(i)}),uni:1},t=i.mod;if(t.startsWith('fl')){o.tpl='fl';if(t!=='fl-auto')o.forceCat=t.slice(3)}else o.tpl=t;return o};
 function garder(){try{localStorage.setItem(LIS,JSON.stringify(S.one))}catch(e){try{localStorage.setItem(LIS,JSON.stringify(S.one.map(i=>({...i,photo:''}))))}catch(e){}}}
-const etatPhoto=i=>{if(i.photo)return 'votre photo';const s=stOf(i.code);return s==='ok'?'photo trouvée':s==='wait'?'recherche de la photo…':s==='absent'?'pas de photo sur Auchan.fr':'photo indisponible'};
+const etatPhoto=i=>{if(i.photo)return 'votre photo';const s=stOf(i.code);return s==='ok'?'photo trouvée':s==='wait'?'recherche de la photo…':s==='absent'?'pas trouvé sur Auchan.fr':s==='panne'?'Auchan.fr ne répond pas, l’outil réessaie tout seul':'photo indisponible'};
 const ligne=i=>`<div class="li" data-k="${esc(i.key)}"><div class="mini">${one(etiq(i))}</div><div class="g"><input class="nom" data-f="name" value="${esc(i.name)}" placeholder="Nom à écrire" maxlength="80" aria-label="Nom du produit ${esc(i.code)}" autocomplete="off"><div class="sous"><span>CUG ${esc(i.code)}</span><select data-f="mod" aria-label="Modèle"><option value="gc">Gros condi</option><option value="fl-auto">Fruit ou légume (auto)</option><option value="fl-fruit">Fruit</option><option value="fl-legume">Légume</option><option value="pain">Pain</option><option value="oeuf">Œufs</option><option value="frais">Frais</option><option value="surg">Surgelé</option></select><span class="ep">${etatPhoto(i)}</span></div></div><button type="button" class="rond" data-o aria-label="Options" title="Options" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button type="button" class="rond" data-x aria-label="Retirer" title="Retirer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="plus" hidden><label>Emplacement (facultatif)<input type="text" data-f="loc" value="${esc(i.loc||'')}" placeholder="GC01A1" maxlength="20"></label><label class="fic">Autre photo (facultatif)<input type="file" accept="image/*" data-photo><span>Choisir une photo</span></label><label class="c"><input type="checkbox" data-bio>Pastille BIO</label></div></div>`;
 function poser(d,i){d.querySelector('select').value=i.mod;const b=d.querySelector('[data-bio]');b.checked=estBio(i);b.parentElement.hidden=!i.mod.startsWith('fl');attente(d.querySelector('.nom'),i)}
 function liste(){const l=$('liste');l.innerHTML=S.one.length?[...S.one].reverse().map(ligne).join(''):'<p class="vide0">Vos étiquettes arriveront ici.</p>';l.querySelectorAll('.li').forEach(d=>poser(d,S.one.find(i=>i.key===d.dataset.k)))}
